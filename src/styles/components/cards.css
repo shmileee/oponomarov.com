@@ -668,10 +668,23 @@
     }
 
     .archive-heading {
+      --archive-heading-inset: calc(var(--header-height) + var(--space-8));
+
       padding-inline-end: var(--space-8);
       position: sticky;
-      inset-block-start: calc(var(--header-height) + var(--space-8));
+      inset-block-start: var(--archive-heading-inset);
       align-self: start;
+      /* Bounded to the screen, as the TOC rail is: unbounded, the topic
+         list outgrew a laptop screen and its last chips stayed below the
+         fold until the notes list ran out. */
+      max-block-size: calc(100dvh - var(--archive-heading-inset) - var(--space-6));
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    /* Inset, as in the TOC rail: the scroller clips a ring drawn outside. */
+    .archive-heading :focus-visible {
+      outline-offset: calc(-1 * var(--focus-width));
     }
   }
 
