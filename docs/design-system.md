@@ -834,7 +834,7 @@ Every frame carries the toolbar — the three window dots, the title when the
 block has one, the copy control. Authors may still reflow long commands with
 valid continuations for readability, but never to avoid a scroll.
 
-The column holds about 71 monospace characters at the desktop measure, and
+The column holds 72 monospace characters at the desktop measure, and
 `scripts/qa/code-width.mjs` lists every built block that is wider, with the
 cause of the width: a comment carrying a URL (`url-in-comment`: the link
 belongs in the prose), a comment or transcript annotation that could be

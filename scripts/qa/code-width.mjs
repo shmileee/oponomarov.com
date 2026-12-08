@@ -3,9 +3,9 @@
  * Code-column report: every code block whose longest line is wider than the
  * rendered desktop column, with the reason it is wide.
  *
- *   node scripts/qa/code-width.mjs [--max=71] [--strict] [dist]
+ *   node scripts/qa/code-width.mjs [--max=72] [--strict] [dist]
  *
- * The column holds about 71 monospace characters at the desktop measure
+ * The column holds 72 monospace characters at the desktop measure
  * (1440px, the current type scale); wider lines scroll inside their frame.
  * That is the right outcome for real program output and for a literal that
  * cannot be shortened, and the wrong one for the two causes the report
@@ -27,7 +27,7 @@ import { join, relative, resolve } from "node:path";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.find((arg) => arg === `--${name}` || arg.startsWith(`--${name}=`));
-const max = Number(flag("max")?.split("=")[1] ?? 71);
+const max = Number(flag("max")?.split("=")[1] ?? 72);
 const strict = Boolean(flag("strict"));
 const dist = resolve(args.find((arg) => !arg.startsWith("--")) ?? "dist");
 
