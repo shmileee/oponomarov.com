@@ -84,6 +84,8 @@ const jsonLd = indexable
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="author" content={ownerName} />
     <meta name="color-scheme" content="light dark" />
+    {/* Before the theme script below, which sets this block's theme-color. */}
+    <SiteFavicons />
     {/* Client-side navigation between the three sections: the router swaps the
         document in place with a soft cross-fade, so moving from a hub into an
         article no longer reloads the chrome. Every script that binds to the
@@ -115,7 +117,6 @@ if (themeColor) themeColor.content = themeColor.dataset[document.documentElement
     <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-500.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     {namesCanonical && <link rel="canonical" href={canonical} />}
-    <SiteFavicons />
     {rssHref && <link rel="alternate" type="application/rss+xml" title="Engineering notes" href={rssHref} />}
     {/* The same page as plain Markdown, for agents and assistants that
         would otherwise strip the HTML themselves; /llms.txt lists them all. */}
