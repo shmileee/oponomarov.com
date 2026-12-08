@@ -12,9 +12,9 @@
   /* Trigger.                                                             */
   /* ------------------------------------------------------------------ */
 
-  /* Drawn on the theme toggle's outline (shell.css): a 44px circle holding
+  /* Drawn on the theme toggle's outline (shell.css): a 44px square holding
      the magnifier, which on a wide bar with a fine pointer lengthens into a
-     pill and takes the shortcut keycap beside the glyph. The two tools then
+     wider box and takes the shortcut keycap beside the glyph. The two tools then
      read as one pair whatever the width; a bare icon next to an outlined
      button, with a boxed keycap floating between them, read as three. */
   .op-global-search-open {
@@ -32,6 +32,19 @@
     color: var(--color-text-muted);
     cursor: pointer;
     transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .op-global-search-open:active {
+    transform: translateY(1px);
+  }
+
+  /* The hit strip from primitives.css. */
+  .op-global-search-open:active::after {
+    position: absolute;
+    inset-block-start: calc(-1px - var(--border-width));
+    inset-inline: 0;
+    block-size: 1px;
+    content: "";
   }
 
   /* The glyph is a filled path with no paint of its own: an unfilled SVG
@@ -53,7 +66,7 @@
      bar has room for it (from 64rem). Two keycaps, the modifier and the
      letter, each drawn as the dialog's own "esc" key is drawn: a hairline
      on the raised surface, the small radius, the small mono step. One
-     borderless tinted chip reading "⌘K" sat in the pill like a blank
+     borderless tinted chip reading "⌘K" sat in the box like a blank
      sticker, white on the off-white bar, and "Ctrl K" in one chip was a
      label, not a key; two keys read as the keys they name, and the ⌘, which
      the mono face lacks and a system face supplies, sits in a cap of its
@@ -84,7 +97,7 @@
   }
 
   @media (width >= 64rem) and (hover: hover) and (pointer: fine) {
-    /* The same 12px inset each side; the keys sit centred on the pill. */
+    /* The same 12px inset each side; the keys sit centred in the box. */
     .op-global-search-open {
       padding-inline: var(--space-3);
     }

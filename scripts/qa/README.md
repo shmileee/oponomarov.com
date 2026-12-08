@@ -116,7 +116,13 @@ init script that runs before any page script. The sum must stay at or under
 moved every article body about 280px on a phone (0.02–0.11) and is the defect
 this exists for. A missing sum is missing evidence.
 
-The checker prints all 25 PASS/FAIL lines with actual/expected evidence for each
+S25 (FIELD TEXT) records the computed font size of every text field on the
+page, including fields in closed dialogs. Each must be at least 16px: iOS
+Safari zooms the page into a smaller field when it is tapped, and the reader
+has to pinch back out. The Dotfiles shortcut search did this at 14px. A missing
+list is missing evidence; a page with no fields records an empty one.
+
+The checker prints all 26 PASS/FAIL lines with actual/expected evidence for each
 failure and exits 1 if any scenario fails. The report is informational, supports
 the old baseline schema, and exits normally even when contracts are red.
 Do not relax assertions to bless a regression. When an intentional design

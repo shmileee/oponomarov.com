@@ -37,8 +37,7 @@
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
-    /* The accent bar is an inset shadow so it follows the rounded corners
-       instead of squaring them off as a thick border would. */
+    /* The accent bar is an inset shadow, so it adds no width to the entry. */
     box-shadow: inset var(--focus-width) 0 0 var(--color-accent);
   }
 
@@ -353,9 +352,8 @@
 
   .adjacent-nav {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-4) var(--space-6);
     padding-block-start: var(--space-8);
-    border-block-start: 1px solid var(--color-border-subtle);
   }
 
   @media (width >= 48rem) {
@@ -369,16 +367,14 @@
     flex-direction: column;
     gap: var(--space-1);
     min-block-size: var(--tap-size);
-    padding: var(--space-4);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--border-width) solid var(--color-rule);
     text-decoration: none;
     transition: border-color var(--dur-fast) var(--ease-out);
   }
 
   .adjacent-nav a:hover {
-    border-color: var(--color-accent-border);
+    border-color: var(--color-accent-fill);
   }
 
   .adjacent-nav a:focus-visible {
@@ -564,12 +560,12 @@
 
   /* ------------------------------------------------------------------ */
   /* Page-source actions — view source / edit this page.                  */
-  /* The published docs render these as a segmented pill of icon buttons   */
+  /* The published docs render these as a segmented group of icon buttons  */
   /* at the top-right of the article header. The page supplies plain       */
   /* text links with aria-labels, so the icons are drawn here as masks     */
   /* filled with currentcolor and the label text is collapsed; the         */
   /* accessible name is unchanged. Each button keeps the 44px floor, so    */
-  /* the pill is a little larger than the published one.                   */
+  /* the group is a little larger than the published one.                  */
   /* ------------------------------------------------------------------ */
 
   .page-source-actions {
@@ -637,11 +633,11 @@
     outline-offset: calc(-1 * var(--focus-width));
   }
 
-  /* From 40rem the pill sits at the header's top-right corner, level with
+  /* From 40rem the group sits at the header's top-right corner, level with
      the title: it is ordered first, aligned to the inline end, and its own
      height is taken back below it so the title starts on its top edge. The
-     title keeps that corner clear so it wraps beside the pill rather than
-     under it. Below 40rem the pill stays in flow after the description, as
+     title keeps that corner clear so it wraps beside the group rather than
+     under it. Below 40rem the group stays in flow after the description, as
      the published phone layout did. */
   @media (width >= 40rem) {
     .article-header > .page-source-actions {

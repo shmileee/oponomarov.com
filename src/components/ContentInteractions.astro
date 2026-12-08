@@ -404,6 +404,10 @@
     updateFilter();
   };
 
+  /* iOS Safari shows the :active pressed states only on pages that listen
+     for touches; this listener does nothing else. */
+  document.addEventListener("touchstart", () => {}, { passive: true });
+
   initContentInteractions();
   document.addEventListener("astro:page-load", initContentInteractions);
   document.addEventListener("astro:before-swap", () => controller?.abort());

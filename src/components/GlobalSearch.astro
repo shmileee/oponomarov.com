@@ -201,7 +201,9 @@
       if (!dialog.open) dialog.showModal();
       input.value = "";
       setProduct("");
-      requestAnimationFrame(() => input.focus());
+      /* Synchronous, inside the tap's own handler: iOS Safari raises the
+         keyboard only for a focus made while it is handling the tap. */
+      input.focus();
       void getPagefind().catch(() => undefined);
     };
     const hide = () => dialog.open && dialog.close();

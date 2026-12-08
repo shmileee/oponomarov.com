@@ -33,7 +33,7 @@ const required = [
   "dist/404.html",
   "dist/robots.txt",
   "dist/sitemap.xml",
-  "dist/assets/fonts/bricolage-grotesque-latin.woff2",
+  "dist/assets/fonts/inter-display-latin.woff2",
   "dist/favicon.svg",
   "dist/favicon-32x32.png",
   "dist/apple-touch-icon.png",

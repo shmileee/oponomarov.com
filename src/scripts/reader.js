@@ -20,6 +20,10 @@ export function setupReader({ signal } = {}) {
   const study = dialog.querySelector("[data-reader-study]");
   const title = dialog.querySelector("[data-reader-title]");
   const dek = dialog.querySelector("[data-reader-dek]");
+  const proof = dialog.querySelector("[data-reader-proof]");
+  const proofRole = dialog.querySelector("[data-reader-role]");
+  const proofEvidence = dialog.querySelector("[data-reader-evidence]");
+  const shell = dialog.querySelector(".reader-shell");
   const prose = dialog.querySelector("[data-reader-prose]");
   const status = dialog.querySelector("[data-reader-status]");
   const metaNumber = dialog.querySelector("[data-reader-meta-number]");
@@ -45,6 +49,7 @@ export function setupReader({ signal } = {}) {
   let activeId = "";
   let intentGeneration = 0;
   let returnFocus = null;
+  let returnHash = "";
   let closingMarkedEntry = false;
 
   const entryForHash = (hash) => {
@@ -58,6 +63,7 @@ export function setupReader({ signal } = {}) {
     const focusTarget = returnFocus;
     const wasOpen = dialog.open;
     returnFocus = null;
+    returnHash = "";
     intentGeneration += 1;
     study.removeAttribute("aria-busy");
     if (wasOpen) dialog.close();
@@ -75,8 +81,10 @@ export function setupReader({ signal } = {}) {
       history.back();
       return;
     }
+    /* The study hash replaced the page's own (#index on a filtered link)
+       rather than stacking on it; closing puts it back. */
     if (STUDY_HASH.test(window.location.hash)) {
-      history.replaceState(history.state, "", `${window.location.pathname}${window.location.search}`);
+      history.replaceState(history.state, "", `${window.location.pathname}${window.location.search}${returnHash}`);
     }
     hideReader();
   };
@@ -125,6 +133,11 @@ export function setupReader({ signal } = {}) {
       dek.innerHTML = entry.summaryHtml ?? "";
       dek.hidden = !entry.summaryHtml;
     }
+    if (proof && proofRole && proofEvidence) {
+      proofRole.innerHTML = entry.proof?.roleHtml ?? "";
+      proofEvidence.innerHTML = entry.proof?.evidenceHtml ?? "";
+      proof.hidden = !entry.proof;
+    }
     document.title = `${entry.title} - ${portfolioDocumentTitle}`;
     prose.innerHTML = content;
     document.dispatchEvent(new CustomEvent("oponomarov:content-updated", { detail: { root: prose } }));
@@ -138,7 +151,16 @@ export function setupReader({ signal } = {}) {
     nextButton.setAttribute("aria-label", `Next case study: ${nextNumber.textContent} — ${next.title}`);
     study.removeAttribute("aria-busy");
     status.textContent = `${entry.title} loaded.`;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      /* Offsets, not rects: the panel's rect is already mid-animation. */
+      const from = returnFocus?.isConnected ? returnFocus.getBoundingClientRect() : null;
+      if (from && shell) {
+        shell.style.setProperty("--reader-origin", `${from.left + from.width / 2 - shell.offsetLeft}px ${from.top + from.height / 2 - shell.offsetTop}px`);
+      } else {
+        shell?.style.removeProperty("--reader-origin");
+      }
+    }
     document.body.classList.add("reader-open");
     dialog.scrollTop = 0;
     closeButton.focus();
@@ -191,6 +213,7 @@ export function setupReader({ signal } = {}) {
     const sameDocument = url.origin === window.location.origin && url.pathname === window.location.pathname && url.search === window.location.search;
     if (!dialog.open && sameDocument && hashEntry) {
       returnFocus = anchor;
+      returnHash = STUDY_HASH.test(window.location.hash) ? "" : window.location.hash;
       return;
     }
 
@@ -202,7 +225,10 @@ export function setupReader({ signal } = {}) {
     }
     if (!entry) return;
     event.preventDefault();
-    if (!dialog.open) returnFocus = anchor;
+    if (!dialog.open) {
+      returnFocus = anchor;
+      returnHash = STUDY_HASH.test(window.location.hash) ? "" : window.location.hash;
+    }
     showStudy(entry, dialog.open ? "replace" : "push");
   }, { capture: true, signal });
   closeButton?.addEventListener("click", closeReader, { signal });

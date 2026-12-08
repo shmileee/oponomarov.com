@@ -32,51 +32,86 @@
   /* Homepage: arc                                                        */
   /* ------------------------------------------------------------------ */
 
-  .arc-list {
-    margin-block-start: var(--space-16);
+  .arc-fold {
+    margin-block-start: var(--space-10);
   }
 
-  .arc-step {
-    position: relative;
-    display: grid;
-    grid-template-columns: var(--space-10) minmax(0, 1fr);
-    column-gap: var(--space-5);
-    padding-block-end: var(--space-12);
+  .arc-fold > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: var(--tap-size);
+    border-block: var(--border-width) solid var(--color-rule);
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--dur-fast) var(--ease-out);
   }
 
-  .arc-step::before {
-    content: "";
-    position: absolute;
-    inset-block: var(--space-12) 0;
-    inset-inline-start: calc(var(--space-10) / 2);
-    inline-size: var(--border-width);
-    background: var(--color-border);
-    transform: translateX(-50%);
-  }
-
-  .arc-step:last-child {
-    padding-block-end: 0;
-  }
-
-  .arc-step:last-child::before {
+  .arc-fold > summary::-webkit-details-marker {
     display: none;
   }
 
-  .arc-number {
-    position: relative;
-    z-index: 1;
+  .arc-fold > summary::before {
+    inline-size: var(--space-4);
+    color: var(--color-accent);
+    content: "+";
+    text-align: center;
+  }
+
+  .arc-fold[open] > summary::before {
+    content: "\2212";
+  }
+
+  .arc-fold > summary:hover {
+    color: var(--color-accent);
+  }
+
+  .arc-fold[open] > .arc-list {
+    margin-block-start: var(--space-6);
+  }
+
+  /* A browser that cannot force closed content visible keeps the row and
+     the fold on every screen, which still reaches every step. */
+  @media (width >= 48rem) {
+    @supports selector(::details-content) {
+      .arc-fold {
+        margin-block-start: var(--space-12);
+      }
+
+      .arc-fold > summary {
+        display: none;
+      }
+
+      .arc-fold::details-content {
+        content-visibility: visible;
+      }
+
+      .arc-fold[open] > .arc-list {
+        margin-block-start: 0;
+      }
+    }
+  }
+
+  .arc-step {
     display: grid;
-    place-items: center;
-    inline-size: var(--space-10);
-    block-size: var(--space-10);
-    border: var(--border-width) solid var(--color-accent-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    color: var(--color-accent-soft);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-semibold);
-    line-height: var(--leading-snug);
+    grid-template-columns: calc(var(--space-10) + var(--space-4)) minmax(0, 1fr);
+    padding-block: var(--space-6) var(--space-8);
+    border-block-start: var(--border-width) solid var(--color-border);
+  }
+
+  .arc-number {
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-tight);
   }
 
   .arc-content {
@@ -121,27 +156,27 @@
     line-height: var(--leading-snug);
     text-decoration: none;
     overflow-wrap: anywhere;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
   }
 
   .arc-links a:hover {
-    border-color: var(--color-accent);
+    border-color: var(--color-text);
     color: var(--color-text);
   }
 
-  /* The arrow sits in the middle of the gap between two steps (the step's
-     bottom padding), not a few pixels above the next number. */
-  .arc-arrow {
+  .arc-links a:active {
+    transform: translateY(1px);
+  }
+
+  /* The hit strip from primitives.css. */
+  .arc-links a:active::after {
     position: absolute;
-    inset-block-end: calc(var(--space-12) / 2);
-    inset-inline-start: calc(var(--space-10) / 2);
-    z-index: 1;
-    padding: var(--space-1);
-    background: var(--color-bg);
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    line-height: var(--leading-tight);
-    transform: translate(-50%, 50%);
+    inset-block-start: calc(-1px - var(--border-width));
+    inset-inline: 0;
+    block-size: 1px;
+    content: "";
   }
 
   /* ------------------------------------------------------------------ */
@@ -208,17 +243,39 @@
     line-height: var(--leading-snug);
     cursor: pointer;
     overflow-wrap: anywhere;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
   }
 
   .topic-filters button:hover,
-  .topic-filters button[aria-pressed="true"],
   .grid-toggle:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent-soft);
+    border-color: var(--color-text);
+    color: var(--color-text);
+  }
+
+  /* Pressed: the control gives a pixel under the pointer, the one press cue
+     a flat style has; a filled control also darkens (primitives.css). */
+  .topic-filters button:active,
+  .grid-toggle:active {
+    transform: translateY(1px);
+  }
+
+  /* The hit strip from primitives.css. */
+  .topic-filters button:active::after,
+  .grid-toggle:active::after {
+    position: absolute;
+    inset-block-start: calc(-1px - var(--border-width));
+    inset-inline: 0;
+    block-size: 1px;
+    content: "";
   }
 
   .topic-filters button[aria-pressed="true"] {
-    background: var(--color-accent-surface);
+    border-color: var(--color-text);
+    background: var(--color-text);
+    color: var(--color-bg);
   }
 
   /* "Showing 9 of 22 case studies": the live count under the filter row, in
@@ -234,14 +291,13 @@
 
   .grid-toggle-row {
     display: flex;
-    justify-content: center;
-    margin-block-start: var(--space-8);
+    margin-block-start: var(--space-10);
   }
 
   .grid-toggle {
     padding: var(--space-2) var(--space-6);
-    border-color: var(--color-accent-border);
-    color: var(--color-accent-soft);
+    border-color: var(--color-text);
+    color: var(--color-text);
   }
 
   /* `display: inline-flex` above would otherwise defeat the reset's
@@ -264,8 +320,8 @@
       auto-fill,
       minmax(min(calc(var(--measure-wide) / 4), 100%), 1fr)
     );
-    gap: var(--space-4);
-    margin-block-start: var(--space-8);
+    gap: var(--space-12) var(--space-6);
+    margin-block-start: var(--space-10);
   }
 
   .case-card {
@@ -273,10 +329,8 @@
     flex-direction: column;
     gap: var(--space-3);
     min-inline-size: 0;
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-6);
-    background: var(--color-surface);
+    border-block-start: var(--border-width) solid var(--color-rule);
+    padding-block-start: var(--space-4);
     color: var(--color-text-body);
     text-align: start;
     text-decoration: none;
@@ -290,13 +344,38 @@
     display: none;
   }
 
-  .case-card:hover {
-    border-color: var(--color-accent);
+  /* :active lights the card on the touch itself; a phone applies :hover
+     only after the tap has already opened the reader. */
+  .case-card:is(:hover, :active) {
+    border-color: var(--color-accent-fill);
   }
 
+  .case-card:is(:hover, :active) .case-card-title {
+    color: var(--color-accent);
+  }
+
+  /* Cards a filter or "see more" brings back fade up one after another.
+     study-index.js sets data-animate on the first click and --stagger on each
+     card it reveals, so the page's first render stays still. */
+  [data-case-grid][data-animate] .case-card {
+    transition:
+      opacity var(--dur-base) var(--ease-out) calc(var(--stagger, 0) * var(--dur-stagger)),
+      transform var(--dur-base) var(--ease-out) calc(var(--stagger, 0) * var(--dur-stagger));
+  }
+
+  @starting-style {
+    [data-case-grid][data-animate] .case-card {
+      opacity: 0;
+      transform: translateY(var(--space-2));
+    }
+  }
+
+  /* The heavier rule takes its extra weight from the padding below it, so
+     a featured card's number sits level with its neighbours'. */
   .case-card-featured {
-    border-color: var(--color-accent-border);
-    background: var(--color-accent-surface);
+    border-block-start-width: calc(var(--border-width) * 3);
+    border-color: var(--color-accent-fill);
+    padding-block-start: calc(var(--space-4) - var(--border-width) * 2);
   }
 
   .case-card-number,
@@ -321,11 +400,12 @@
   .case-card-title {
     color: var(--color-text);
     font-family: var(--font-display);
-    font-size: var(--text-lg);
+    font-size: var(--text-xl);
     font-weight: var(--weight-semibold);
-    letter-spacing: var(--tracking-heading);
-    line-height: var(--leading-snug);
+    letter-spacing: -0.025em;
+    line-height: var(--leading-tight);
     text-wrap: balance;
+    transition: color var(--dur-fast) var(--ease-out);
   }
 
   .case-card-summary {
@@ -358,7 +438,7 @@
     color: var(--color-text-subtle);
   }
 
-  /* Shared proof list (spotlight + case cards + case-study header). */
+  /* Shared proof list (spotlight, case-study header, reader). */
   .case-proof {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -374,7 +454,7 @@
 
   .case-proof dt {
     margin-block-end: var(--space-2);
-    color: var(--color-accent);
+    color: var(--color-text-muted);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     font-weight: var(--weight-semibold);
@@ -390,29 +470,16 @@
     line-height: var(--leading-body);
   }
 
-  .case-card-proof {
-    gap: var(--space-3);
-    margin-block-start: 0;
-  }
-
-  .case-card-proof > div {
-    padding-block-start: var(--space-2);
-  }
-
-  .case-card-proof dt {
-    margin-block-end: var(--space-1);
-  }
-
-  /* Spotlight and case-study-header proof: one column per entry once the
-     page grid is tablet-wide. auto-fit rather than a fixed three: the
-     article header carries two entries (its dek already IS the impact line,
-     so the list holds role and evidence), the spotlight and the cards carry
-     three, and a study that gains or loses one must not leave an empty
-     track. Declared after the `.case-proof` base so the modifier wins on
+  /* Spotlight, case-study-header and reader proof: one column per entry once
+     the grid is tablet-wide. auto-fit rather than a fixed three: the article
+     header and the reader carry two entries (their dek already IS the impact
+     line, so the list holds role and evidence), the spotlight carries three,
+     and a study that gains or loses one must not leave an empty track. Declared after the `.case-proof` base so the modifier wins on
      order. */
   @container (width >= 48rem) {
     .spotlight-proof,
-    .article-header > .case-proof {
+    .article-header > .case-proof,
+    .reader-proof {
       /* 12rem is the floor three entries need across the reading measure;
          auto-fit collapses the tracks no entry fills. */
       grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
@@ -429,19 +496,19 @@
 
   .principle {
     display: grid;
-    grid-template-columns: var(--space-10) minmax(0, 1fr);
-    gap: var(--space-5);
-    padding-block: var(--space-8);
-    border-block-start: var(--border-width) solid var(--color-border-subtle);
+    grid-template-columns: calc(var(--space-10) + var(--space-4)) minmax(0, 1fr);
+    padding-block: var(--space-6) var(--space-8);
+    border-block-start: var(--border-width) solid var(--color-border);
   }
 
   .principle > span {
-    padding-block-start: var(--space-2);
-    color: var(--color-accent-soft);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-semibold);
-    line-height: var(--leading-snug);
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-tight);
   }
 
   .principle > div {
@@ -452,7 +519,8 @@
     margin-block-end: var(--space-3);
     font-size: var(--text-xl);
     font-weight: var(--weight-semibold);
-    line-height: var(--leading-snug);
+    letter-spacing: -0.025em;
+    line-height: var(--leading-tight);
   }
 
   .principle p {
@@ -479,6 +547,82 @@
     line-height: var(--leading-body);
   }
 
+  .hero-index {
+    display: grid;
+    margin-block-start: var(--space-10);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .hero-index a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    border-block-end: var(--border-width) solid var(--color-border-subtle);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .hero-index__count {
+    min-inline-size: 2ch;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-tight);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .hero-index__label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-label);
+    line-height: var(--leading-snug);
+    text-transform: uppercase;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hero-index a:hover {
+      color: var(--color-text);
+    }
+
+    .hero-index a:hover .hero-index__count {
+      color: var(--color-accent);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .hero--split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+      align-items: start;
+    }
+
+    .hero--split > h1 {
+      grid-column: 1 / -1;
+    }
+
+    .hero--split > :not(h1, .hero-index) {
+      grid-column: 2;
+    }
+
+    .hero--split > .hero-index {
+      grid-column: 1;
+      grid-row: 2 / span 2;
+      margin-block-start: var(--space-8);
+      margin-inline-end: var(--space-8);
+    }
+
+    /* At 64rem the label column is too narrow for a count and its label side by side. */
+    .hero--split > .hero-index a {
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+  }
+
   /* Inside a hero the eyebrow reads in the accent, not the muted label
      colour, with a fuller space before the heading (legacy
      `.experience-hero .section-eyebrow`). */
@@ -492,16 +636,12 @@
   /* Blog: archive                                                        */
   /* ------------------------------------------------------------------ */
 
-  /* The archive is a nested content grid spanning the page grid's `full`
-     track, so the rule that separates it from the hero runs the width of
-     the page shell while its shell still lands in the `content` track
-     (legacy `.section-block`). The block padding is the published shell's
-     clamp(4rem, 9vw, 7rem), not the shared section step, so the heading
-     sits where it did. */
+  /* The archive opens like a homepage section: the section step of air,
+     then a rule across the text column (not the page shell) and the same
+     space-6 below it, which the shell's row gap would otherwise widen. */
   .archive {
     min-inline-size: 0;
-    padding-block: clamp(var(--space-16), 9vw, calc(var(--space-16) + var(--space-12)));
-    border-block-start: var(--border-width) solid var(--color-border-subtle);
+    padding-block: var(--space-section);
     scroll-margin-block-start: var(--header-height);
   }
 
@@ -511,19 +651,24 @@
     gap: var(--space-10);
   }
 
-  /* Sidebar plus list once the section is desktop-wide. The heading column
-     is a fixed rail (the published 13–16rem, here the TOC rail width up to a
-     quarter of the wide measure) so the list always starts at the same x;
-     the gutter between them is the published clamp(3rem, 6vw, 5rem). */
+  .archive-shell::before {
+    content: "";
+    grid-column: 1 / -1;
+    margin-block-end: calc(var(--space-6) - var(--space-10));
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  /* Sidebar plus list once the section is desktop-wide, on the homepage's
+     quarter / three-quarter split, so the list starts where a homepage
+     section's copy does. The sidebar pads itself instead of a column gap. */
   @container (width >= 64rem) {
     .archive-shell {
-      grid-template-columns:
-        minmax(var(--toc-width), calc(var(--measure-wide) / 4))
-        minmax(0, 1fr);
-      gap: clamp(var(--space-12), 6vw, calc(var(--space-16) + var(--space-4)));
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+      column-gap: 0;
     }
 
     .archive-heading {
+      padding-inline-end: var(--space-8);
       position: sticky;
       inset-block-start: calc(var(--header-height) + var(--space-8));
       align-self: start;
@@ -552,7 +697,7 @@
     color: var(--color-text-subtle);
   }
 
-  /* The notes index's topic directory: the same pill chips the homepage
+  /* The notes index's topic directory: the same square chips the homepage
      filters use (topic-filters above), one per category, wrapping in the
      sidebar and in the stacked header alike, with the note count inside the
      chip in the subtle tone. One chip vocabulary across the two indexes. */
@@ -628,12 +773,13 @@
 
   .archive-year > h3 {
     margin: 0 0 var(--space-4);
-    color: var(--color-accent-soft);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-semibold);
-    letter-spacing: var(--tracking-label);
-    line-height: var(--leading-snug);
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-tight);
   }
 
   /* ------------------------------------------------------------------ */
@@ -643,7 +789,7 @@
   .article-list {
     margin: 0;
     padding: 0;
-    border-block-start: var(--border-width) solid var(--color-border);
+    border-block-start: var(--border-width) solid var(--color-rule);
     list-style: none;
   }
 
@@ -674,7 +820,7 @@
 
   .article-row:hover,
   .article-row:focus-within {
-    border-block-end-color: var(--color-accent-border);
+    border-block-end-color: var(--color-accent-fill);
   }
 
   .article-row time {
@@ -835,7 +981,7 @@
   .contact-method-list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+    gap: var(--space-10) var(--space-6);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -847,20 +993,17 @@
     }
   }
 
-  /* The same card as a case card or a Dotfiles surface card: flat raised
-     surface, hairline, and the hairline going to the accent on hover. The
-     card is not the link; the heading's link is, stretched over the card by
-     its ::after, so the link's name is the heading and every pixel of the
-     card still opens it. */
+  /* The same card as a case card or a Dotfiles surface card: a rule on top
+     that goes to the accent on hover. The card is not the link; the
+     heading's link is, stretched over the card by its ::after, so the link's
+     name is the heading and every pixel of the card still opens it. */
   .contact-method {
     position: relative;
     display: flex;
     flex-direction: column;
     min-inline-size: 0;
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-6);
-    background: var(--color-surface);
+    border-block-start: var(--border-width) solid var(--color-rule);
+    padding-block-start: var(--space-4);
     color: var(--color-text-body);
     scroll-margin-block-start: calc(var(--header-height) + var(--space-8));
     transition: border-color var(--dur-fast) var(--ease-out);
@@ -868,7 +1011,11 @@
   }
 
   .contact-method:hover {
-    border-color: var(--color-accent);
+    border-color: var(--color-accent-fill);
+  }
+
+  .contact-method:hover h2 {
+    color: var(--color-accent);
   }
 
   /* The ring follows the card, since the card is the target. */
@@ -898,13 +1045,14 @@
   }
 
   .contact-method h2 {
-    margin: var(--space-10) 0 0;
+    margin: var(--space-6) 0 0;
     color: var(--color-text);
     font-family: var(--font-display);
     font-size: var(--text-xl);
     font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-heading);
     line-height: var(--leading-snug);
+    transition: color var(--dur-fast) var(--ease-out);
   }
 
   /* The link's own box is the 44px target too, centred on the heading's
@@ -968,10 +1116,10 @@
     color: var(--color-accent);
   }
 
-  /* The copy control: a 44px target drawn as a 24px hairline disc (the
-     code frames' copy control at the card's scale), pulled into the card's
-     padding with negative margins so the disc sits on the text edge and
-     the 24px eyebrow row keeps its height. It sits above the stretched
+  /* The copy control: a 44px target drawn as a 24px hairline box (the
+     code frames' copy control at the card's scale), pulled past the card's
+     edge with negative margins so the box sits on the text edge and the
+     24px eyebrow row keeps its height. It sits above the stretched
      link, shows the copy glyph at rest and a check in the accent tint for
      a moment after a copy. */
   .contact-copy {

@@ -8,15 +8,15 @@
   /* files so --weight-medium and --weight-semibold render real glyphs     */
   /* rather than a synthesised bold of the 400 file.                       */
   /* ------------------------------------------------------------------ */
-  /* A partial instance of the variable font (§3): opsz pinned at 28, the
-     middle of the heading range, wght 400–800. Half the bytes of the full
-     axis set, the same glyphs at every heading size the site sets. */
+  /* InterVariable 4.1 subset to Latin plus U+2190–2199, then instanced at
+     opsz 32 (the Inter Display drawing) with wght 500–800. Published Latin
+     subsets drop the arrows, which the buttons' labels end on. */
   @font-face {
-    font-family: "Bricolage Grotesque";
+    font-family: "Inter Display";
     font-style: normal;
-    font-weight: 400 800;
+    font-weight: 500 800;
     font-display: swap;
-    src: url("/assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+    src: url("/assets/fonts/inter-display-latin.woff2") format("woff2");
   }
 
   @font-face {
@@ -90,24 +90,24 @@
     line-gap-override: 0%;
   }
 
-  /* Display type runs at 650–700; Arial Bold is the closer advance there. */
+  /* Headings run at 600 and 700; Arial Bold is the closer advance at 700. */
   @font-face {
-    font-family: "Bricolage Grotesque Fallback";
-    font-weight: 400 600;
+    font-family: "Inter Display Fallback";
+    font-weight: 500 600;
     src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
-    size-adjust: 100.81%;
-    ascent-override: 92.26%;
-    descent-override: 26.78%;
+    size-adjust: 104.43%;
+    ascent-override: 92.76%;
+    descent-override: 23.1%;
     line-gap-override: 0%;
   }
 
   @font-face {
-    font-family: "Bricolage Grotesque Fallback";
+    font-family: "Inter Display Fallback";
     font-weight: 601 800;
     src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
-    size-adjust: 91.88%;
-    ascent-override: 101.22%;
-    descent-override: 29.39%;
+    size-adjust: 98.24%;
+    ascent-override: 98.61%;
+    descent-override: 24.55%;
     line-gap-override: 0%;
   }
 

@@ -95,6 +95,14 @@
     padding-block-start: 0;
   }
 
+  .section-shell--rule::before {
+    content: "";
+    display: block;
+    grid-column: content;
+    margin-block-end: var(--space-6);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
   /* ------------------------------------------------------------------ */
   /* Article — the article page composition.                              */
   /* ArticleShell renders `main.article.content-grid` holding the header,  */

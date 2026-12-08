@@ -5,7 +5,7 @@
    Geometry and treatment are ported from the published chrome sheet
    (src/styles/global.css on `main`, bundled as SiteHeader.*.css): the section
    nav hugs the tools at the end of the bar, the footer's contact links are
-   circular bordered icon buttons, and the back-to-top control keys its
+   square bordered icon buttons, and the back-to-top control keys its
    visibility on the `data-visible` attribute SiteHeader actually writes.
    Fixes: D7 — measured at 375px, nav links were 40x40, the brand 32x21 and the
    theme toggle 40x32. Hit areas grow via padding; the glyphs do not. The
@@ -22,7 +22,7 @@
     position: sticky;
     inset-block-start: 0;
     z-index: var(--z-header);
-    border-block-end: 1px solid var(--color-border-subtle);
+    border-block-end: var(--border-width) solid var(--color-border);
     background: var(--color-header);
     backdrop-filter: blur(12px);
     padding-inline: env(safe-area-inset-left, 0) env(safe-area-inset-right, 0);
@@ -53,23 +53,23 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Brand.                                                               */
-  /* Two spellings: the full path on wide screens, `~/op` on narrow ones. */
-  /* Both live in the DOM so the swap costs no layout shift.              */
+  /* Brand: a prompt ending in the hero's square full stop, and the name   */
+  /* beside it from 48rem. Both live in the DOM, so the swap costs no     */
+  /* layout shift.                                                        */
   /* ------------------------------------------------------------------ */
 
   .op-brand {
     display: inline-flex;
     flex: none;
     align-items: center;
-    /* Was 32x21. Padding, not font-size, carries it to the 44px floor. */
+    gap: var(--space-3);
     min-block-size: var(--tap-size);
     padding-inline: var(--space-2);
     margin-inline-start: calc(var(--space-2) * -1);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-medium);
-    letter-spacing: 0.02em;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
     color: var(--color-text);
     text-decoration: none;
     white-space: nowrap;
@@ -80,8 +80,12 @@
     outline-offset: var(--focus-offset);
   }
 
-  .op-brand__short {
-    display: inline;
+  .op-brand__mark {
+    flex: none;
+    block-size: var(--space-5);
+    aspect-ratio: 19 / 18.2;
+    /* Painted, not text: keeps the full stop's colour under forced colours. */
+    forced-color-adjust: none;
   }
 
   .op-brand__full {
@@ -89,10 +93,6 @@
   }
 
   @media (width >= 48rem) {
-    .op-brand__short {
-      display: none;
-    }
-
     .op-brand__full {
       display: inline;
     }
@@ -121,11 +121,10 @@
     justify-content: center;
     min-inline-size: var(--tap-size);
     min-block-size: var(--tap-size);
-    /* Label treatment, not a button: mono, uppercase, widely tracked. */
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.005em;
     color: var(--color-text-muted);
     text-decoration: none;
     transition: color var(--dur-fast) var(--ease-out);
@@ -143,7 +142,7 @@
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
     text-decoration-thickness: 2px;
-    text-underline-offset: 0.45rem;
+    text-underline-offset: 0.6rem;
   }
 
   /* The CV: the fourth destination, drawn as a label and not as a control.
@@ -187,7 +186,7 @@
   /* Theme toggle.                                                        */
   /* ------------------------------------------------------------------ */
 
-  /* A round 44px icon button at every width. It used to spell the theme it
+  /* A square 44px icon button at every width. It used to spell the theme it
      would switch to ("LIGHT" / "DARK") from 48rem and show a glyph only on
      a phone; the word read as a status, and the two bars did not match.
      The glyph is the theme in force - a sun in light, a moon in dark - and
@@ -212,6 +211,20 @@
   .op-theme-toggle:focus-visible {
     outline: var(--focus-width) solid var(--color-focus);
     outline-offset: var(--focus-offset);
+  }
+
+  /* Pressed: the same one-pixel give as every other control. */
+  .op-theme-toggle:active {
+    transform: translateY(1px);
+  }
+
+  /* The hit strip from primitives.css. */
+  .op-theme-toggle:active::after {
+    position: absolute;
+    inset-block-start: calc(-1px - var(--border-width));
+    inset-inline: 0;
+    block-size: 1px;
+    content: "";
   }
 
   .op-theme-toggle__icon {
@@ -256,7 +269,7 @@
   @media (width < 48rem) {
     /* The row's own gaps close up: the nav's auto margin already takes the
        slack wherever there is any, so these only bite when the bar is tight.
-       The two tools are outlined circles, so they keep 4px between them
+       The two tools are outlined squares, so they keep 4px between them
        rather than touching. Measured on the built bar at 375px: three labels
        167, the CV 44, the nav's own gaps 24 and two tools 92, inside a 335px
        row — one line, which is what the brand gives way for below 40rem.
@@ -269,15 +282,8 @@
       gap: var(--space-1);
     }
 
-    /* The three labels need daylight between them more than they need
-       tracking: at 4px apart with 0.04em tracking they read as one word
-       ("PORTFOLIO NOTES DOTFILES"). The tracking goes and the gap doubles. */
     .op-app-nav {
       gap: var(--space-2);
-    }
-
-    .op-app-nav a {
-      letter-spacing: 0;
     }
   }
 
@@ -349,7 +355,7 @@
   /* ------------------------------------------------------------------ */
 
   .op-footer {
-    border-block-start: 1px solid var(--color-border-subtle);
+    border-block-start: var(--border-width) solid var(--color-rule);
     padding-inline: env(safe-area-inset-left, 0) env(safe-area-inset-right, 0);
     padding-block-end: env(safe-area-inset-bottom, 0);
     font-family: var(--font-mono);
@@ -372,8 +378,16 @@
 
   .op-footer__brand {
     margin: 0;
-    font-size: var(--text-xs);
     color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
+  }
+
+  .op-footer__section {
+    color: var(--color-text-muted);
+    font-weight: var(--weight-medium);
   }
 
   .op-footer__note {
@@ -396,7 +410,7 @@
     padding: 0;
   }
 
-  /* Circular bordered icon buttons. The published button was 2.5rem; the
+  /* Square bordered icon buttons. The published button was 2.5rem; the
      44px floor (§13) sizes it here. */
   .op-footer__links a {
     display: grid;
@@ -422,6 +436,19 @@
   .op-footer__links a:focus-visible {
     outline: var(--focus-width) solid var(--color-focus);
     outline-offset: var(--focus-offset);
+  }
+
+  .op-footer__links a:active {
+    transform: translateY(1px);
+  }
+
+  /* The hit strip from primitives.css. */
+  .op-footer__links a:active::after {
+    position: absolute;
+    inset-block-start: calc(-1px - var(--border-width));
+    inset-inline: 0;
+    block-size: 1px;
+    content: "";
   }
 
   @media (hover: hover) and (pointer: fine) {

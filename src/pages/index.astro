@@ -6,8 +6,15 @@ import { collectTopics, formatCaseNumber, loadCaseStudies, requireCaseStudy } fr
 import { inlineContexts, renderInline } from "../lib/inline-markdown";
 import { topicTag } from "../lib/topic-labels";
 import { pageDescriptions } from "../lib/site-metadata";
+import { loadDocs } from "../lib/docs";
 
 const studies = await loadCaseStudies();
+/* The Dotfiles overview is the hub, not a manual, so it is not counted. */
+const siteIndex = [
+  { count: studies.length, label: "case studies", href: "#index" },
+  { count: (await getCollection("posts")).length, label: "engineering notes", href: "/blog/" },
+  { count: (await loadDocs()).filter((page) => page.slug !== "").length, label: "dotfiles manuals", href: "/dotfiles/" },
+].filter(({ count }) => count > 0);
 /* The spotlight is whichever study the content marks; with none marked the
    section is simply absent rather than the build failing. */
 const spotlight = studies.find(({ entry }) => entry.data.spotlight);
@@ -23,6 +30,8 @@ const hero = requireHome("hero");
 const hiring = await render(requireHome("hiring"));
 const HiringContent = hiring.Content;
 const arcIntroEntry = requireHome("arc");
+// The portfolio content still numbers this label; homepage sections are no longer numbered.
+const arcLabel = arcIntroEntry.data.eyebrow?.replace(/^\d+\s*[—–-]\s*/, "").trim();
 const arcIntro = await render(arcIntroEntry);
 const ArcIntroContent = arcIntro.Content;
 const arcEntries = (await getCollection("arc")).sort((a, b) => a.data.number - b.data.number);
@@ -50,6 +59,11 @@ const readerManifest = studies.map((study) => ({
   /* Tags and the period, so the dialog reads as the page does. */
   topics: study.entry.data.topics.map(topicTag),
   period: study.entry.data.period ?? null,
+  /* The homepage card shows only the impact line, so the reader carries the
+     study page's other two facts, under the same both-or-neither rule. */
+  proof: study.entry.data.role && study.entry.data.evidence
+    ? { roleHtml: renderInline(study.entry.data.role, inlineContexts.card), evidenceHtml: renderInline(study.entry.data.evidence, inlineContexts.card) }
+    : null,
 }));
 ---
 
@@ -61,43 +75,53 @@ const readerManifest = studies.map((study) => ({
   searchType="Overview"
 >
   <main id="main-content" class="content-grid" tabindex="-1">
-    <section class="hero section-shell" id="top">
+    <section class="hero hero--split section-shell" id="top">
       <h1>{hero.data.title}<span class="hero-cursor" aria-hidden="true"></span></h1>
       <div class="hero-copy prose prose--lede"><HiringContent /></div>
       <div class="hero-actions">
         <a class="primary-link" href={hero.data.primaryHref}>{hero.data.primaryCta}</a>
         <a class="secondary-link" href={hero.data.secondaryHref}>{hero.data.secondaryCta}</a>
       </div>
+      {siteIndex.length > 0 && (
+        <nav class="hero-index" aria-label="On this site">
+          {siteIndex.map(({ count, label, href }) => (
+            <a href={href}><span class="hero-index__count">{String(count).padStart(2, "0")}</span><span class="hero-index__label">{label}</span></a>
+          ))}
+        </nav>
+      )}
     </section>
 
     <section class="section full-bleed" id="arc">
-      <div class="section-shell content-grid">
-        <p class="eyebrow">{arcIntroEntry.data.eyebrow}</p>
+      <div class="section-shell section-shell--rule content-grid">
+        {arcLabel && <p class="eyebrow">{arcLabel}</p>}
         <h2>{arcIntroEntry.data.title}</h2>
         <div class="prose"><ArcIntroContent /></div>
-        <div class="arc-list wide">
-          {renderedArc.map(({ entry, Content, links }, index) => (
-            <article class="arc-step">
-              <span class="arc-number">{String(entry.data.number).padStart(2, "0")}</span>
-              <div class="arc-content">
-                <div class="arc-copy prose"><Content /></div>
-                <div class="arc-links">
-                  {links.map(({ label, study }) => (
-                    <a href={study.href} data-open-study={study.folder} data-arc-study={study.folder}>{formatCaseNumber(study.number)} · {label}</a>
-                  ))}
+        {/* Closed so a phone starts folded. From 48rem cards.css hides the
+            summary and study-index.js opens the fold. */}
+        <details class="arc-fold wide" data-arc-fold>
+          <summary>Read the four-year story</summary>
+          <div class="arc-list">
+            {renderedArc.map(({ entry, Content, links }) => (
+              <article class="arc-step">
+                <span class="arc-number">{String(entry.data.number).padStart(2, "0")}</span>
+                <div class="arc-content">
+                  <div class="arc-copy prose"><Content /></div>
+                  <div class="arc-links">
+                    {links.map(({ label, study }) => (
+                      <a href={study.href} data-open-study={study.folder} data-arc-study={study.folder}>{formatCaseNumber(study.number)} · {label}</a>
+                    ))}
+                  </div>
                 </div>
-              </div>
-              {index < renderedArc.length - 1 && <span class="arc-arrow" aria-hidden="true">↓</span>}
-            </article>
-          ))}
-        </div>
+              </article>
+            ))}
+          </div>
+        </details>
       </div>
     </section>
 
     {spotlight && (
-      <section class="section" id="featured">
-        <div class="section-shell">
-          <p class="eyebrow">02</p>
+      <section class="section full-bleed" id="featured">
+        <div class="section-shell section-shell--rule content-grid">
           <h2>The biggest win</h2>
           <article class="spotlight" data-pagefind-ignore>
             <header class="spotlight-header">
@@ -120,45 +144,37 @@ const readerManifest = studies.map((study) => ({
     )}
 
     <section class="section full-bleed" id="index">
-      <div class="section-shell content-grid">
-        <p class="eyebrow">{spotlight ? "03" : "02"}</p>
+      <div class="section-shell section-shell--rule content-grid">
         <h2>All case studies</h2>
         {studies.length === 0 && <div class="empty-state"><p>No case studies published yet.</p><a href="/blog/">Read the engineering notes →</a></div>}
         {studies.length > 0 && (
-          <div class="topic-filters" role="group" aria-label="Filter case studies">
+          <div class="topic-filters wide" role="group" aria-label="Filter case studies">
             <button type="button" data-topic-filter="all" aria-pressed="true">all</button>
             {topics.map((topic) => <button type="button" data-topic-filter={topic} aria-pressed="false">{topicTag(topic)}</button>)}
           </div>
         )}
         {/* The count was a screen-reader-only live region; sighted readers
             had no way to tell that nine of twenty-two cards were showing. */}
-        <p class="filter-status" aria-live="polite" data-filter-status></p>
+        <p class="filter-status wide" aria-live="polite" data-filter-status></p>
         <div class="case-grid wide" data-case-grid data-pagefind-ignore>
           {studies.map((study, index) => (
             <a class:list={["case-card", { "case-card-featured": study.entry.data.featured }]} href={study.href} data-case-card data-open-study={study.folder} data-topics={study.entry.data.topics.join("|")} data-initially-hidden={String(index >= initiallyVisible)}>
               <span class="case-card-number">{formatCaseNumber(study.number)}{study.entry.data.featured && " · featured"}{study.entry.data.cardLabel && ` · ${study.entry.data.cardLabel}`}</span>
               <span class="case-card-title">{study.entry.data.title}</span>
-              {study.entry.data.role && study.entry.data.evidence ? (
-                <dl class="case-proof case-card-proof" data-case-proof>
-                  <div><dt>Impact</dt><dd set:html={renderInline(study.entry.data.summary, inlineContexts.card)} /></div>
-                  <div><dt>My role</dt><dd set:html={renderInline(study.entry.data.role, inlineContexts.card)} /></div>
-                  <div><dt>Evidence</dt><dd set:html={renderInline(study.entry.data.evidence, inlineContexts.card)} /></div>
-                </dl>
-              ) : <span class="case-card-summary" set:html={renderInline(study.entry.data.summary, inlineContexts.card)} />}
+              <span class="case-card-summary" set:html={renderInline(study.entry.data.summary, inlineContexts.card)} />
               <span class="case-card-topics">{study.entry.data.topics.map((topic) => <span>{topicTag(topic)}</span>)}</span>
               <span class="case-card-action">{study.entry.data.spotlight ? "full story ↑" : "read →"}</span>
             </a>
           ))}
         </div>
-        {studies.length > initiallyVisible && <div class="grid-toggle-row"><button class="grid-toggle" type="button" data-grid-toggle>see more →</button></div>}
+        {studies.length > initiallyVisible && <div class="grid-toggle-row wide"><button class="grid-toggle" type="button" data-grid-toggle>see more →</button></div>}
       </div>
     </section>
 
-    <section class="section" id="how-i-work">
-      <div class="section-shell" id="principles">
-        <p class="eyebrow">{spotlight ? "04" : "03"}</p>
+    <section class="section full-bleed" id="how-i-work">
+      <div class="section-shell section-shell--rule content-grid" id="principles">
         <h2>How I work</h2>
-        <div class="principle-list">
+        <div class="principle-list wide">
           {renderedPrinciples.map(({ entry, Content }) => (
             <article class="principle"><span>{String(entry.data.number).padStart(2, "0")}</span><div class="prose"><h3>{entry.data.title}</h3><Content /></div></article>
           ))}
@@ -183,6 +199,10 @@ const readerManifest = studies.map((study) => ({
         <p class="reader-meta"><span class="reader-meta-number" data-reader-meta-number></span><span class="reader-meta-topics" data-reader-meta-topics></span></p>
         <h2 class="reader-title" id="reader-title" tabindex="-1" data-reader-title>Case study reader</h2>
         <p class="reader-dek prose prose--lede" data-reader-dek></p>
+        <dl class="case-proof reader-proof" data-reader-proof hidden>
+          <div><dt>My role</dt><dd data-reader-role></dd></div>
+          <div><dt>Evidence</dt><dd data-reader-evidence></dd></div>
+        </dl>
         <p class="sr-only" role="status" aria-live="polite" data-reader-status>Choose a case study to read.</p>
         <div class="prose reader-prose" data-reader-prose></div>
         <nav class="reader-navigation" aria-label="Case study navigation">

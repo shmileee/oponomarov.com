@@ -1,5 +1,5 @@
 ---
-import { sectionNotes, sectionPath, type SiteSection } from "../lib/site-metadata";
+import { ownerName, sectionNames, sectionNotes, type SiteSection } from "../lib/site-metadata";
 
 interface Props {
   activeApp: SiteSection;
@@ -11,7 +11,7 @@ const { activeApp } = Astro.props;
 <footer class="op-footer">
   <div class="op-footer__inner">
     <div>
-      <p class="op-footer__brand">{sectionPath(activeApp)}</p>
+      <p class="op-footer__brand">{ownerName} <span class="op-footer__section">/ {sectionNames[activeApp]}</span></p>
       <p class="op-footer__note">{sectionNotes[activeApp]}</p>
     </div>
     <nav class="op-footer__links" aria-label="Contact and social profiles">

@@ -8,6 +8,7 @@ import rehypeHeadingAnchors from "./src/lib/rehype-heading-anchors.mjs";
 import rehypeImages from "./src/lib/rehype-images.mjs";
 import rehypeInlineCode from "./src/lib/rehype-inline-code.mjs";
 import rehypeTableScroll from "./src/lib/rehype-table-scroll.mjs";
+import rehypeHeroCursor from "./src/lib/rehype-hero-cursor.mjs";
 import rehypeTaskLists from "./src/lib/rehype-task-lists.mjs";
 import rehypeTokenLinks from "./src/lib/rehype-token-links.mjs";
 
@@ -34,7 +35,7 @@ export default defineConfig({
     // adding one re-parses Expressive Code's output and drops code titles.
     processor: unified({
       remarkPlugins: [remarkAdmonitions],
-      rehypePlugins: [rehypeTableScroll, rehypeImages, rehypeInlineCode, rehypeTokenLinks, rehypeTaskLists, rehypeHeadingAnchors],
+      rehypePlugins: [rehypeTableScroll, rehypeImages, rehypeInlineCode, rehypeTokenLinks, rehypeTaskLists, rehypeHeroCursor, rehypeHeadingAnchors],
     }),
   },
   integrations: [expressiveCode({
