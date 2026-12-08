@@ -241,7 +241,9 @@
         const link = target?.querySelector("a");
         if (!link) return;
         event.preventDefault();
-        location.assign(link.href);
+        /* A click, not location.assign: the client router takes over link
+           clicks only, so assigning the address reloaded the whole page. */
+        link.click();
       }
     });
     results.addEventListener("pointermove", (event) => {
