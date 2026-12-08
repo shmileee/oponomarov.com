@@ -226,6 +226,9 @@
         const pre = frame.querySelector("pre");
         if (!pre) return;
         const overflows = pre.scrollWidth > pre.clientWidth + 1;
+        /* Strict, unlike the fade: a block 1px too wide still scrolls, and
+           EC's own script turns it into an unnamed region unless this names it. */
+        const scrolls = pre.scrollWidth > pre.clientWidth;
         frame.toggleAttribute("data-overflows", overflows);
         frame.toggleAttribute("data-scrolled-end", overflows && pre.scrollLeft + pre.clientWidth >= pre.scrollWidth - 1);
         /* Expressive Code makes a scrolling block a focusable region but
@@ -233,7 +236,7 @@
            nothing. The same three attributes it toggles are set here, in
            one place and named: the block's title, or its place on the page.
            (EC skips a block that already has a tabindex.) */
-        if (overflows) {
+        if (scrolls) {
           const title = frame.querySelector(".title")?.textContent?.replace(/\s+/g, " ").trim();
           pre.setAttribute("tabindex", "0");
           pre.setAttribute("role", "region");
@@ -247,7 +250,12 @@
     };
     if (frames.length > 0) {
       syncCodeOverflow();
-      addEventListener("resize", syncCodeOverflow, { signal });
+      /* Not only on window resize: after a client-side navigation WebKit
+         lays the code out a frame after astro:page-load, so the first
+         measurement can read a scrolling block as fitting. */
+      const resized = new ResizeObserver(syncCodeOverflow);
+      frames.forEach((frame) => { const pre = frame.querySelector("pre"); if (pre) resized.observe(pre); });
+      signal.addEventListener("abort", () => resized.disconnect());
       frames.forEach((frame) => frame.querySelector("pre")?.addEventListener("scroll", syncCodeOverflow, { passive: true, signal }));
       document.fonts?.ready.then(syncCodeOverflow);
     }
