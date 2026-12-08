@@ -28,6 +28,8 @@ interface Props {
   readonly ogImage?: string;
   /** The page's plain-Markdown copy (src/pages/[...page].md.ts), if it has one. */
   readonly markdownPath?: string;
+  /** False on a page that is in no section (the 404), so the menu marks none as current. */
+  readonly markCurrentSection?: boolean;
 }
 
 const {
@@ -47,6 +49,7 @@ const {
      a redirect page borrows its target's through canonicalPath. */
   ogImage = ogImagePath(canonicalPath),
   markdownPath,
+  markCurrentSection = true,
 } = Astro.props;
 const roots = { portfolio: "/", blog: "/blog/", dotfiles: "/dotfiles/", contact: "/contact/" } as const;
 const products = { portfolio: "Portfolio", blog: "Notes", dotfiles: "Dotfiles", contact: "Site" } as const;
@@ -145,7 +148,7 @@ if (themeColor) themeColor.content = themeColor.dataset[document.documentElement
   </head>
   <body data-app={activeApp} data-pagefind-ignore={indexable ? undefined : "all"}>
     <a class="skip-link" href="#main-content" data-pagefind-ignore>Skip to content</a>
-    <SiteHeader activeApp={activeApp} showProgress={showProgress} />
+    <SiteHeader activeApp={markCurrentSection ? activeApp : undefined} showProgress={showProgress} />
     <div class="page" data-pagefind-body={indexable || undefined}>
       <slot />
     </div>

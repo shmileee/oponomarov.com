@@ -3,7 +3,7 @@ import GlobalSearch from "./GlobalSearch.astro";
 import { ownerName } from "../lib/site-metadata";
 
 interface Props {
-  activeApp: "portfolio" | "blog" | "dotfiles" | "contact";
+  activeApp?: "portfolio" | "blog" | "dotfiles" | "contact";
   showProgress?: boolean;
 }
 
