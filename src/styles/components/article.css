@@ -219,4 +219,10 @@
     max-inline-size: 100%;
     border: 0;
   }
+
+  /* Giscus hides a loading frame with opacity alone, which leaves it a
+     blank Tab stop; hidden, it is out of the tab order until it is ready. */
+  .comments-region .giscus-frame--loading {
+    visibility: hidden;
+  }
 }
