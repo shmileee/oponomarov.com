@@ -11,7 +11,9 @@ import { documentTitle as formatDocumentTitle, ownerName, type SiteSection } fro
 import { serializeStructuredData, structuredData } from "../lib/structured-data";
 
 interface Props {
-  readonly activeApp: SiteSection;
+  /** Left out on a page that is in no section (the 404): the menu, tab title
+      and footer then name none. */
+  readonly activeApp?: SiteSection;
   readonly title?: string;
   readonly description: string;
   readonly canonicalOrigin?: string;
@@ -28,8 +30,6 @@ interface Props {
   readonly ogImage?: string;
   /** The page's plain-Markdown copy (src/pages/[...page].md.ts), if it has one. */
   readonly markdownPath?: string;
-  /** False on a page that is in no section (the 404), so the menu marks none as current. */
-  readonly markCurrentSection?: boolean;
 }
 
 const {
@@ -49,16 +49,15 @@ const {
      a redirect page borrows its target's through canonicalPath. */
   ogImage = ogImagePath(canonicalPath),
   markdownPath,
-  markCurrentSection = true,
 } = Astro.props;
 const roots = { portfolio: "/", blog: "/blog/", dotfiles: "/dotfiles/", contact: "/contact/" } as const;
 const products = { portfolio: "Portfolio", blog: "Notes", dotfiles: "Dotfiles", contact: "Site" } as const;
 const articleTypes = { portfolio: "Case study", blog: "Note", dotfiles: "Documentation", contact: "Contact" } as const;
-const searchProduct = Astro.props.searchProduct ?? products[activeApp];
-const searchType = Astro.props.searchType ?? (article || activeApp === "dotfiles" || activeApp === "contact" ? articleTypes[activeApp] : "Overview");
-const isSectionRoot = Astro.url.pathname === roots[activeApp];
+const searchProduct = Astro.props.searchProduct ?? (activeApp ? products[activeApp] : "Site");
+const searchType = Astro.props.searchType ?? (activeApp && (article || activeApp === "dotfiles" || activeApp === "contact") ? articleTypes[activeApp] : "Overview");
+const isSectionRoot = activeApp !== undefined && Astro.url.pathname === roots[activeApp];
 const documentTitle = formatDocumentTitle(activeApp, isSectionRoot ? undefined : title);
-const plainTitle = title ?? products[activeApp];
+const plainTitle = title ?? (activeApp ? products[activeApp] : ownerName);
 /* The card a link unfurls into leads with the page's own title: LinkedIn
    shows about 70 characters of og:title and Telegram little more, so the
    " - Engineering Notes - Oleksandr Ponomarov" suffix the browser tab
@@ -74,7 +73,7 @@ const canonical = new URL(canonicalPath, canonicalOrigin);
 const image = new URL(ogImage, canonicalOrigin);
 /* Only a page that is itself the canonical address describes itself: a
    redirect or the 404 would claim an article that lives elsewhere. */
-const jsonLd = indexable
+const jsonLd = indexable && activeApp
   ? serializeStructuredData(structuredData({ section: activeApp, canonical, title: socialTitle, description, image, isSectionRoot, article, publishedTime, tags }))
   : undefined;
 ---
@@ -148,7 +147,7 @@ if (themeColor) themeColor.content = themeColor.dataset[document.documentElement
   </head>
   <body data-app={activeApp} data-pagefind-ignore={indexable ? undefined : "all"}>
     <a class="skip-link" href="#main-content" data-pagefind-ignore>Skip to content</a>
-    <SiteHeader activeApp={markCurrentSection ? activeApp : undefined} showProgress={showProgress} />
+    <SiteHeader activeApp={activeApp} showProgress={showProgress} />
     <div class="page" data-pagefind-body={indexable || undefined}>
       <slot />
     </div>

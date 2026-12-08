@@ -35,6 +35,9 @@ export const sectionNames = {
 
 export type SiteSection = keyof typeof sectionNames;
 
+/** The footer's one-line note on a page in no section (the 404). */
+export const siteNote = "Case studies, engineering notes, and Dotfiles documentation.";
+
 /** The footer's one-line note per section. */
 export const sectionNotes = {
   portfolio: "Case studies from building infrastructure platforms and reliable delivery systems.",
@@ -74,6 +77,7 @@ export function categoryDescription(label: string, titles: readonly string[]): s
     the title, and with the site name first they all read "Oleksandr
     Ponomarov - Engineering Notes - ..." to the same cut. A hub page (a
     section's own root) has no page title and keeps the name first. */
-export function documentTitle(section: SiteSection, pageTitle?: string) {
-  return pageTitle ? [pageTitle, sectionNames[section], ownerName].join(" - ") : `${ownerName} - ${sectionNames[section]}`;
+export function documentTitle(section: SiteSection | undefined, pageTitle?: string) {
+  const sectionName = section && sectionNames[section];
+  return (pageTitle ? [pageTitle, sectionName, ownerName] : [ownerName, sectionName]).filter(Boolean).join(" - ");
 }
