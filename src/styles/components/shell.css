@@ -467,8 +467,9 @@
 
   /* ------------------------------------------------------------------ */
   /* Back to top.                                                         */
-  /* SiteHeader writes data-visible="true" past a scroll threshold. Until  */
-  /* then the control is invisible, unclickable and out of the tab order.  */
+  /* SiteHeader writes data-visible="true" past a scroll threshold while  */
+  /* the reader scrolls up. Otherwise the control is invisible,           */
+  /* unclickable and out of the tab order.                                */
   /* ------------------------------------------------------------------ */
 
   .back-to-top {

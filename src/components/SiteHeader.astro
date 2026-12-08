@@ -134,8 +134,17 @@ const apps = [
     const toTop = document.querySelector<HTMLButtonElement>("[data-back-to-top]");
     if (toTop) {
       let scheduled = false;
+      let lastY = scrollY;
+      let goingUp = false;
+      /* Shown only while the reader scrolls back up: on a phone the button
+         sits over the text, and scrolling down is reading. The small dead
+         zone keeps a bounce or a jittery trackpad from flickering it. */
       const update = () => {
-        toTop.dataset.visible = String(scrollY > 640);
+        if (Math.abs(scrollY - lastY) > 4) {
+          goingUp = scrollY < lastY;
+          lastY = scrollY;
+        }
+        toTop.dataset.visible = String(scrollY > 640 && (goingUp || toTop.matches(":focus")));
         scheduled = false;
       };
       const schedule = () => {
