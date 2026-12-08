@@ -25,9 +25,10 @@ import { fileURLToPath } from "node:url";
 const IMG_TAG = /<img\b([^>]*?)(\s*\/?)>/gi;
 const MANIFEST_PATH = fileURLToPath(new URL("./generated/image-manifest.json", import.meta.url));
 
-/* The widths an article image is drawn at: the reading measure from 80rem,
-   the wide track between 64rem and 80rem, the column less the gutters below. */
-export const ARTICLE_SIZES = "(min-width: 80rem) 736px, (min-width: 64rem) 928px, calc(100vw - 2.5rem)";
+/* The widths an article image is drawn at, from layout.css: an article keeps
+   one column, so even a `wide` figure stops at the reading measure, and below
+   it the screen loses a 5vw gutter on each side. */
+export const ARTICLE_SIZES = "(min-width: 48rem) 42rem, 90vw";
 
 /** @returns {Record<string, { width: number, height: number, variants: { src: string, width: number }[] }>} */
 export const readManifest = () => (existsSync(MANIFEST_PATH) ? JSON.parse(readFileSync(MANIFEST_PATH, "utf8")) : {});
