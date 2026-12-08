@@ -23,6 +23,9 @@ const { next } = adjacentDocs(pages, page);
       card grids and step lists take the wide track the way the homepage's
       case-study index does (primitives.css). */}
   <main id="main-content" class="article content-grid" tabindex="-1">
+    {/* Where phones park the quick-context button, as in ArticleShell;
+        without it the button floats over the text. */}
+    <div data-context-help-mount data-pagefind-ignore></div>
     <div class="prose content-grid full-bleed" data-landing>
       <Content />
     </div>
