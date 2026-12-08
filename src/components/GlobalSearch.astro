@@ -158,14 +158,15 @@
       try {
         const pagefind = await getPagefind();
         const response = await pagefind.search(query, activeProduct ? { filters: { product: activeProduct } } : undefined);
-        const matches = await Promise.all(response.results.slice(0, 9).map((result) => result.data()));
+        const matches = await Promise.all(response.results.map((result) => result.data()));
         if (currentRequest !== requestId) return;
         const byProduct = Object.keys(response.totalFilters?.product ?? {}).length ? response.totalFilters.product : response.filters?.product ?? {};
         setCounts({ total: response.unfilteredResultCount ?? response.results.length, byProduct });
 
+        const where = activeProduct ? ` in ${activeProduct}` : " across all sites";
         hint.textContent = matches.length
-          ? `${matches.length} result${matches.length === 1 ? "" : "s"}${activeProduct ? ` in ${activeProduct}` : " across all sites"}`
-          : `No results${activeProduct ? ` in ${activeProduct}` : " across all sites"}.`;
+          ? `${matches.length} result${matches.length === 1 ? "" : "s"}${where}`
+          : `No results${where}.`;
         results.innerHTML = matches.map((item, index) => {
           const product = item.meta?.product || "Site";
           const type = item.meta?.type || "Page";

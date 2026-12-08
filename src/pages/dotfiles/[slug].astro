@@ -42,7 +42,7 @@ const rawUrl = page.entry.data.editUrl?.replace("/edit/", "/raw/");
     adjacentLabel="Adjacent documentation"
   >
     {page.entry.data.editUrl && (
-      <p slot="actions" class="page-source-actions">
+      <p slot="actions" class="page-source-actions" data-pagefind-ignore>
         {rawUrl && <a href={rawUrl} aria-label="View source of this page" title="View source">View source</a>}
         <a href={page.entry.data.editUrl} aria-label="Edit this page" title="Edit this page">Edit this page</a>
       </p>

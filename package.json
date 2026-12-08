@@ -7,7 +7,7 @@
     "predev": "node scripts/sync-content.mjs",
     "dev": "astro dev --port 4321",
     "prebuild": "node scripts/sync-content.mjs",
-    "build": "astro build --force && pagefind --site dist",
+    "build": "astro build --force && pagefind --site dist --exclude-selectors \".expressive-code .sr-only\"",
     "check": "astro check",
     "test": "node --test src/lib/*.test.mjs scripts/qa/*.test.mjs",
     "preview": "astro preview --port 4325",
