@@ -35,9 +35,6 @@ export const sectionNames = {
 
 export type SiteSection = keyof typeof sectionNames;
 
-/** The brand path the Open Graph cards print. */
-export const sectionPath = (section: SiteSection) => `~/oleksandr-ponomarov/${section === "blog" ? "notes" : section}`;
-
 /** The footer's one-line note per section. */
 export const sectionNotes = {
   portfolio: "Case studies from building infrastructure platforms and reliable delivery systems.",
