@@ -10,7 +10,24 @@ const variants = new Map([
   ["critical", { kind: "critical", title: "Critical" }],
 ]);
 
-const markerPattern = /^\[!([a-z]+)\](?:\s+(.+))?$/i;
+const markerPattern = /^\s*\[!([a-z]+)\][ \t]*/i;
+
+/* The title is the rest of the marker's line, which may hold code or links;
+   anything on the lines below it in the same paragraph is body. */
+const splitFirstLine = (nodes) => {
+  for (const [index, node] of nodes.entries()) {
+    if (node.type === "break") return [nodes.slice(0, index), nodes.slice(index + 1)];
+    if (node.type !== "text" || !node.value.includes("\n")) continue;
+    const cut = node.value.indexOf("\n");
+    const head = node.value.slice(0, cut).trimEnd();
+    const tail = node.value.slice(cut + 1);
+    return [
+      [...nodes.slice(0, index), ...(head ? [{ type: "text", value: head }] : [])],
+      [...(tail ? [{ type: "text", value: tail }] : []), ...nodes.slice(index + 1)],
+    ];
+  }
+  return [nodes, []];
+};
 
 const transformChildren = (parent) => {
   if (!Array.isArray(parent.children)) return;
@@ -18,16 +35,14 @@ const transformChildren = (parent) => {
   for (const node of parent.children) {
     if (node.type === "blockquote") {
       const marker = node.children?.[0];
-      const markerText = marker?.type === "paragraph"
-        && marker.children?.length === 1
-        && marker.children[0]?.type === "text"
-        ? marker.children[0].value.trim()
-        : "";
-      const match = markerText.match(markerPattern);
+      const [first, ...inline] = marker?.type === "paragraph" ? marker.children ?? [] : [];
+      const match = first?.type === "text" ? first.value.match(markerPattern) : null;
       const variant = match ? variants.get(match[1].toLowerCase()) : undefined;
 
       if (variant) {
-        const title = match[2]?.trim() || variant.title;
+        const rest = first.value.slice(match[0].length);
+        const [titleNodes, bodyNodes] = splitFirstLine([...(rest ? [{ type: "text", value: rest }] : []), ...inline]);
+        const hasTitle = titleNodes.some((child) => child.type !== "text" || child.value.trim());
         node.data = {
           ...node.data,
           hName: "aside",
@@ -40,12 +55,19 @@ const transformChildren = (parent) => {
         node.children = [
           {
             type: "paragraph",
-            children: [{ type: "text", value: title }],
+            /* One span, because the header is a flex row: bare text and a
+               code span would each become a flex item with the gap between. */
+            children: [{
+              type: "admonitionTitle",
+              data: { hName: "span" },
+              children: hasTitle ? titleNodes : [{ type: "text", value: variant.title }],
+            }],
             data: {
               hName: "header",
               hProperties: { className: ["op-admonition__title"] },
             },
           },
+          ...(bodyNodes.length ? [{ type: "paragraph", children: bodyNodes }] : []),
           ...node.children.slice(1),
         ];
       }
