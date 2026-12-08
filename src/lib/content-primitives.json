@@ -22,7 +22,7 @@
       "element": "dl"
     },
     "hero-cursor": {
-      "description": "Decorative terminal-cursor mark in a heading; requires aria-hidden=true and is never focusable.",
+      "description": "Decorative square full stop in a heading, replacing an authored one; requires aria-hidden=true and is never focusable.",
       "usedBy": ["dotfiles"],
       "element": "span"
     },

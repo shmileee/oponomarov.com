@@ -48,6 +48,8 @@ function fixture() {
       proseParagraphs: [{ fontFamily: 'sans-serif', fontSize: '19px', lineHeight: '30.4px' }],
     },
     selfScrollers: [], inlineStyleAttrs: [], imagesMissingDims: [], imagesMissingAlt: [],
+    /* S25: the one search field is set at body size. */
+    textFields: [{ sel: 'input.search', fontSize: 17 }],
     /* S24: nothing moved after the first paint. */
     layoutShift: { total: 0, sources: [] },
     contrast: contrast.map((sample) => ({ ...sample })),
@@ -78,8 +80,8 @@ function fixture() {
   };
 }
 
-test('complete valid evidence passes all 25 scenarios', () => {
-  assert.deepEqual(evaluateContract(fixture()).map((s) => s.failures.length), Array(25).fill(0));
+test('complete valid evidence passes all 26 scenarios', () => {
+  assert.deepEqual(evaluateContract(fixture()).map((s) => s.failures.length), Array(26).fill(0));
 });
 
 
@@ -305,6 +307,20 @@ test('S24 fails a page that shifts after first paint and never passes on a missi
   const blind = fixture();
   delete blind.results[0].layoutShift;
   assert.ok(evaluateContract(blind)[24].failures.some((f) => f.field === 'layout shift probe'));
+});
+
+test('S25 fails a text field under 16px and never passes on a missing list', () => {
+  const raw = fixture();
+  raw.results[0].textFields = [{ sel: 'input#shortcut-query', fontSize: 14.1 }];
+  const failures = evaluateContract(raw)[25].failures;
+  assert.equal(failures.length, 1);
+  assert.match(failures[0].field, /shortcut-query/);
+  const blind = fixture();
+  delete blind.results[0].textFields;
+  assert.ok(evaluateContract(blind)[25].failures.some((f) => f.field === 'text field probe'));
+  const none = fixture();
+  for (const r of none.results) r.textFields = [];
+  assert.equal(evaluateContract(none)[25].failures.length, 0);
 });
 
 test('S18 shares table typography while enforcing alignment by table role', () => {

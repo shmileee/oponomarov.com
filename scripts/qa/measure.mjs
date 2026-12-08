@@ -717,6 +717,8 @@ const PROBE = () => {
     bodyOverflowX: getComputedStyle(document.body).overflowX,
     selfScrollers,
     escapers,
+    textFields: [...document.querySelectorAll('input:not([type=hidden], [type=checkbox], [type=radio], [type=button], [type=submit], [type=reset]), textarea, select')]
+      .map((el) => ({ sel: describe(el), fontSize: parseFloat(getComputedStyle(el).fontSize) })),
     typography: {
       proseSelector: prose?.sel ?? null,
       prose: fingerprint(prose?.el),

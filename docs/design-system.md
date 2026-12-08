@@ -201,10 +201,11 @@ section 5. These are Tier 2 tokens, not per-component overrides.
 | `--leading-tight` | `1.15` | Display headings |
 | `--leading-snug` | `1.3` | Small headings and UI |
 | `--leading-code` | `1.6` | Fenced code |
-| `--radius-sm` | `0.25rem` | Inline code and keys |
-| `--radius-md` | `0.5rem` | Code and media frames |
-| `--radius-lg` | `0.75rem` | Cards and dialogs |
-| `--radius-pill` | `999rem` | Pills; not a content width |
+| `--radius-sm` | `0` | Inline code and keys |
+| `--radius-md` | `0` | Code and media frames |
+| `--radius-lg` | `0` | Cards and dialogs |
+| `--radius-pill` | `0` | Pills; not a content width |
+| `--radius-circle` | `50%` | Shapes that picture something round (the exhibit window dots). Never use a corner radius for a circle: the corners are square in this design, and `verify-design` V17 fails the build if the dots lose this token |
 | `--measure-prose` | `42rem` | 672px readable measure at a 16px root |
 | `--measure-wide` | `64rem` | 1024px wide track |
 | `--measure-page` | `80rem` | 1280px page maximum |
@@ -219,6 +220,7 @@ section 5. These are Tier 2 tokens, not per-component overrides.
 | `--z-back-to-top` | `60` | Floating return control |
 | `--dur-fast` | `130ms` | Short control feedback |
 | `--dur-base` | `160ms` | Standard state transition |
+| `--dur-stagger` | `40ms` | Delay between cards that enter one after another; `0ms` under reduced motion |
 | `--ease-out` | `ease-out` | State-transition easing |
 
 Keep the four local font faces: Bricolage Grotesque normal, Public Sans normal
@@ -520,7 +522,7 @@ Markdown nested in block HTML; do not indent it into a code block.
 | `hero-copy` | Introductory copy inside hero | dotfiles | `<p class="hero-copy">The repository rebuilds my workstation.</p>` |
 | `hero-actions` | Wrapping action group inside hero | dotfiles | `<div class="hero-actions"><a href="/dotfiles/setup/">Read the setup guide</a></div>` |
 | `hero-signals` | Supporting facts inside hero | dotfiles | `<dl class="hero-signals"><div><dt>Targets</dt><dd>macOS + Ubuntu</dd></div></dl>` |
-| `hero-cursor` | Decorative heading mark; never a control | dotfiles | `<span class="hero-cursor" aria-hidden="true"></span>` |
+| `hero-cursor` | Decorative square full stop that ends a heading; never a control. Write the heading without its own full stop: the engine drops one written right before the mark (`src/lib/rehype-hero-cursor.mjs`) | dotfiles | `<h1>A workstation I can rebuild<span class="hero-cursor" aria-hidden="true"></span></h1>` |
 | `primary-link` | Primary action link | dotfiles | `<a class="primary-link" href="/dotfiles/setup/">Read the setup guide</a>` |
 | `secondary-link` | Secondary action link | dotfiles | `<a class="secondary-link" href="https://github.com/shmileee/dotfiles">Browse the repository</a>` |
 | `surface-grid` | Intrinsically responsive cards, links, or `dl` entries | dotfiles | `<div class="surface-grid"><article><h3>OpenCode</h3><p>Managed configuration.</p></article></div>` |
@@ -695,6 +697,17 @@ explicit `data-context-*` hooks above, not the schematic name.
 - If state feedback needs motion, use `--dur-fast` or `--dur-base` with
   `--ease-out`; animate only transform/opacity/filter. Reduced motion removes
   non-essential movement without hiding information or disabling controls.
+- A pressed control moves down one pixel (`translateY(1px)`), so a tap shows
+  before the page reacts. A filled button also darkens to
+  `--color-accent-fill-pressed`.
+- Motion on the homepage explains what changed, and the first render stays
+  still:
+  - When a topic filter changes or "see more" opens, the cards it shows fade
+    up one after another, `--dur-stagger` apart.
+  - The reader dialog grows out of the card that opened it.
+- The homepage topic filter lives in the URL (`/?topic=security#index`), so a
+  filtered list can be shared and survives a reload. A topic that no filter
+  offers is ignored.
 
 ### Migration dispositions
 

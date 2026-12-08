@@ -22,9 +22,9 @@ export const ownerProfiles = [
 /**
  * The page background of each theme as sRGB hex, for the theme-color meta
  * (browser chrome cannot read a custom property). They mirror
- * --p-neutral-75 and --p-ink-950 in tokens.css.
+ * --p-zinc-50 and --p-zinc-950 in tokens.css.
  */
-export const themeColors = { light: "#f4f5f7", dark: "#0b1220" } as const;
+export const themeColors = { light: "#fafafa", dark: "#09090b" } as const;
 
 export const sectionNames = {
   portfolio: "Portfolio",
@@ -35,7 +35,7 @@ export const sectionNames = {
 
 export type SiteSection = keyof typeof sectionNames;
 
-/** The brand path the header, the footer and the Open Graph cards print. */
+/** The brand path the Open Graph cards print. */
 export const sectionPath = (section: SiteSection) => `~/oleksandr-ponomarov/${section === "blog" ? "notes" : section}`;
 
 /** The footer's one-line note per section. */

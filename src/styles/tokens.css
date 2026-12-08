@@ -8,96 +8,87 @@
     color-scheme: light dark;
 
     /* ------------------------------------------------------------------ */
-    /* Tier 1 — preserved palette                                          */
-    /* Exact OKLCH conversions of the pre-cutover sRGB values (§3 method).  */
-    /* This is a consolidation of the existing navy/white/blue/red palette, */
-    /* not a redesign. Alpha is carried unchanged, never flattened.         */
+    /* Tier 1 — palette                                                    */
+    /* Zinc neutrals with a single blue accent: the Portfolio/Personal      */
+    /* palette from ui-ux-pro-max (#18181B, #FAFAFA, #E4E4E7, #475569,      */
+    /* #2563EB), extended with the zinc steps a dark theme needs. Exact     */
+    /* OKLCH conversions of the sRGB values in the comments (§3 method).    */
     /* ------------------------------------------------------------------ */
 
-    /* Inks (navy surfaces and light-mode text) */
-    --p-ink-975: oklch(0.173604 0.026858 263.5115); /* #0a101c */
-    --p-ink-950: oklch(0.183113 0.030892 263.3831); /* #0b1220 */
-    --p-ink-950-a94: oklch(0.183113 0.030892 263.3831 / 0.94); /* rgba(11, 18, 32, 0.94) */
-    --p-ink-900: oklch(0.210084 0.031763 264.6645); /* #111827 */
-    --p-ink-900-a84: oklch(0.210084 0.031763 264.6645 / 0.84); /* rgba(17, 24, 39, 0.84) */
-    --p-ink-900-a66: oklch(0.210084 0.031763 264.6645 / 0.66); /* rgba(17, 24, 39, 0.66) */
-    --p-ink-900-a16: oklch(0.210084 0.031763 264.6645 / 0.16); /* rgba(17, 24, 39, 0.16) */
-    --p-ink-900-a12: oklch(0.210084 0.031763 264.6645 / 0.12); /* rgba(17, 24, 39, 0.12) */
-    --p-ink-900-a09: oklch(0.210084 0.031763 264.6645 / 0.09); /* rgba(17, 24, 39, 0.09) */
+    --p-zinc-50: oklch(0.985104 0.000000 0.0000); /* #fafafa */
+    --p-zinc-50-a94: oklch(0.985104 0.000000 0.0000 / 0.94);
+    --p-zinc-100: oklch(0.967434 0.001326 286.3752); /* #f4f4f5 */
+    --p-zinc-200: oklch(0.919729 0.004031 286.3202); /* #e4e4e7 */
+    --p-zinc-300: oklch(0.871108 0.005451 286.2860); /* #d4d4d8 */
+    --p-zinc-400: oklch(0.711815 0.012937 286.0665); /* #a1a1aa */
+    --p-zinc-500: oklch(0.551664 0.013808 285.9385); /* #71717a */
+    --p-zinc-600: oklch(0.441861 0.014617 285.7864); /* #52525b */
+    --p-zinc-700: oklch(0.370323 0.011880 285.8054); /* #3f3f46 */
+    --p-zinc-800: oklch(0.273936 0.005477 286.0326); /* #27272a */
+    --p-zinc-900: oklch(0.210331 0.005860 285.8852); /* #18181b */
+    --p-zinc-925: oklch(0.178529 0.004066 285.9807); /* #111113 */
+    --p-zinc-950: oklch(0.140765 0.004386 285.8229); /* #09090b */
+    --p-zinc-950-a94: oklch(0.140765 0.004386 285.8229 / 0.94);
+    --p-zinc-950-a12: oklch(0.140765 0.004386 285.8229 / 0.12);
+    --p-slate-600: oklch(0.445533 0.037447 257.2808); /* #475569 */
 
-    /* Whites (dark-mode text, light-mode surfaces) */
     --p-white: oklch(1.000000 0.000000 0.0000); /* #ffffff */
-    --p-white-a78: oklch(1.000000 0.000000 0.0000 / 0.78); /* rgba(255, 255, 255, 0.78) */
-    --p-white-a60: oklch(1.000000 0.000000 0.0000 / 0.6); /* rgba(255, 255, 255, 0.6) */
-    --p-white-a16: oklch(1.000000 0.000000 0.0000 / 0.16); /* rgba(255, 255, 255, 0.16) */
-    --p-white-a08: oklch(1.000000 0.000000 0.0000 / 0.08); /* rgba(255, 255, 255, 0.08) */
+    --p-black-a40: oklch(0.000000 0.000000 0.0000 / 0.4);
 
-    /* Black (dark-mode raised shadow) */
-    --p-black-a22: oklch(0.000000 0.000000 0.0000 / 0.22); /* rgba(0, 0, 0, 0.22) */
-
-    /* Neutrals */
-    --p-neutral-50: oklch(0.984152 0.003413 247.8575); /* #f8fafc */
-    --p-neutral-75: oklch(0.969953 0.002872 264.5420); /* #f4f5f7 */
-    --p-neutral-75-a94: oklch(0.969953 0.002872 264.5420 / 0.94); /* rgba(244, 245, 247, 0.94) */
-    --p-neutral-100: oklch(0.959546 0.007959 253.8534); /* #eef2f7 */
-    --p-neutral-200: oklch(0.927582 0.005814 264.5313); /* #e5e7eb */
-    --p-neutral-350: oklch(0.766810 0.024188 258.3665); /* #aab4c3 */
-    --p-neutral-400: oklch(0.710672 0.035114 256.7878); /* #94a3b8 */
-    --p-neutral-600: oklch(0.483663 0.032460 253.4324); /* #526071 */
-    --p-neutral-650: oklch(0.446112 0.026312 256.8018); /* #4b5563 */
-
-    /* Blues (accent) */
     --p-blue-300: oklch(0.809069 0.095598 251.8128); /* #93c5fd */
     --p-blue-400: oklch(0.713740 0.143381 254.6240); /* #60a5fa */
-    --p-blue-400-a35: oklch(0.713740 0.143381 254.6240 / 0.35); /* rgba(96, 165, 250, 0.35) */
+    --p-blue-400-a35: oklch(0.713740 0.143381 254.6240 / 0.35);
     --p-blue-600: oklch(0.546150 0.215208 262.8809); /* #2563eb */
-    /* Not a conversion: blue-600 lowered by 0.02 L, chroma and hue unchanged.
-       #2563eb is the published light-mode link ink and reads at 4.14:1 on
-       --color-accent-surface (the tinted aside card, the pressed scope
-       button, the TOC entry in view below 80rem), under the 4.5:1 AA floor
-       for body-size text. 0.526 is the lowest lightness drop that clears
-       4.5:1 on every light surface a link sits on (4.53:1 on the tinted
-       card, 5.19:1 on the page, 5.66:1 on white, as the browser paints
-       them); 0.528 already fails the card. S14 asserts it. The alpha
-       variants below stay the exact blue-600 values:
-       they tint surfaces and borders, not text. */
+    /* Not a conversion: blue-600 lowered by 0.02 L. #2563eb reads at 4.14:1
+       on --color-accent-surface, under the 4.5:1 floor for body-size text;
+       0.526 is the smallest drop that clears it there. S14 asserts it. */
     --p-blue-620: oklch(0.526000 0.215208 262.8809); /* #1f5ce4 */
-    --p-blue-600-a14: oklch(0.546150 0.215208 262.8809 / 0.14); /* rgba(37, 99, 235, 0.14) */
-    --p-blue-600-a10: oklch(0.546150 0.215208 262.8809 / 0.1); /* rgba(37, 99, 235, 0.1) */
-    --p-blue-600-a40: oklch(0.546150 0.215208 262.8809 / 0.4); /* rgba(37, 99, 235, 0.4) */
+    --p-blue-600-a14: oklch(0.546150 0.215208 262.8809 / 0.14);
+    --p-blue-600-a10: oklch(0.546150 0.215208 262.8809 / 0.1);
+    --p-blue-600-a40: oklch(0.546150 0.215208 262.8809 / 0.4);
     --p-blue-700: oklch(0.488198 0.217165 264.3763); /* #1d4ed8 */
+    --p-blue-800: oklch(0.424445 0.180869 265.6377); /* #1e40af */
 
-    /* Red (reading progress, both themes) */
-    --p-red-500: oklch(0.650610 0.220291 27.7092); /* #f9423a */
+    /* The backing of dark screenshots in the content, not a site surface. */
+    --p-ink-975: oklch(0.173604 0.026858 263.5115); /* #0a101c */
 
     /* ------------------------------------------------------------------ */
     /* Tier 2 — semantic colours and elevation                             */
     /* light-dark(light, dark). Light is always the first argument.         */
     /* ------------------------------------------------------------------ */
-    --color-bg: light-dark(var(--p-neutral-75), var(--p-ink-950));
-    --color-surface: light-dark(var(--p-white), var(--p-ink-900));
-    --color-surface-raised: light-dark(var(--p-white), var(--p-ink-900));
-    --color-header: light-dark(var(--p-neutral-75-a94), var(--p-ink-950-a94));
-    --color-text: light-dark(var(--p-ink-900), var(--p-white));
-    --color-text-body: light-dark(var(--p-ink-900-a84), var(--p-white-a78));
-    --color-text-muted: light-dark(var(--p-ink-900-a66), var(--p-white-a60));
-    --color-text-subtle: light-dark(var(--p-neutral-650), var(--p-neutral-350));
-    --color-border: light-dark(var(--p-ink-900-a16), var(--p-white-a16));
-    --color-border-subtle: light-dark(var(--p-ink-900-a09), var(--p-white-a08));
+    --color-bg: light-dark(var(--p-zinc-50), var(--p-zinc-950));
+    --color-surface: light-dark(var(--p-white), var(--p-zinc-900));
+    --color-surface-raised: light-dark(var(--p-white), var(--p-zinc-900));
+    --color-header: light-dark(var(--p-zinc-50-a94), var(--p-zinc-950-a94));
+    --color-text: light-dark(var(--p-zinc-950), var(--p-zinc-50));
+    --color-text-body: light-dark(var(--p-zinc-800), var(--p-zinc-300));
+    --color-text-muted: light-dark(var(--p-zinc-600), var(--p-zinc-400));
+    --color-text-subtle: light-dark(var(--p-slate-600), var(--p-zinc-400));
+    --color-border: light-dark(var(--p-zinc-300), var(--p-zinc-700));
+    --color-border-subtle: light-dark(var(--p-zinc-200), var(--p-zinc-800));
+    /* The Swiss rule that opens a section or a card: full ink in light,
+       stepped down in dark where a white line would glare. */
+    --color-rule: light-dark(var(--p-zinc-950), var(--p-zinc-500));
     --color-accent: light-dark(var(--p-blue-700), var(--p-blue-400));
     --color-accent-soft: light-dark(var(--p-blue-620), var(--p-blue-300));
     --color-accent-surface: light-dark(var(--p-blue-600-a10), var(--p-blue-600-a14));
     --color-accent-border: light-dark(var(--p-blue-600-a40), var(--p-blue-400-a35));
+    /* A filled control carries white text in both themes, so its fill is the
+       same blue in both: blue-400 under white text reads 2.5:1. */
+    --color-accent-fill: var(--p-blue-600);
+    --color-accent-fill-hover: var(--p-blue-700);
+    --color-accent-fill-pressed: var(--p-blue-800);
+    --color-on-accent: var(--p-white);
     --color-focus: light-dark(var(--p-blue-700), var(--p-blue-300));
-    --color-progress: light-dark(var(--p-red-500), var(--p-red-500));
+    --color-progress: var(--color-accent-fill);
 
     /* light-dark() accepts colours, not shadow lists: only the colour term branches. */
-    --shadow-raised: 0 20px 50px light-dark(var(--p-ink-900-a12), var(--p-black-a22));
+    --shadow-raised: 0 20px 50px light-dark(var(--p-zinc-950-a12), var(--p-black-a40));
 
     /* ------------------------------------------------------------------ */
     /* Tier 2 — type                                                       */
     /* ------------------------------------------------------------------ */
-    --font-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", "Public Sans", sans-serif;
+    --font-display: "Inter Display", "Inter Display Fallback", "Public Sans", sans-serif;
     --font-body: "Public Sans", "Public Sans Fallback", system-ui, sans-serif;
     --font-mono: "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, monospace;
 
@@ -106,7 +97,7 @@
     --weight-semibold: 600;
     --weight-bold: 700;
 
-    --tracking-heading: -0.035em;
+    --tracking-heading: -0.04em;
     --tracking-label: 0.16em;
 
     --leading-body: 1.65;
@@ -151,10 +142,13 @@
     /* ------------------------------------------------------------------ */
     /* Tier 2 — shape, measure, behaviour                                  */
     /* ------------------------------------------------------------------ */
-    --radius-sm: 0.25rem;
-    --radius-md: 0.5rem;
-    --radius-lg: 0.75rem;
-    --radius-pill: 999rem;
+    --radius-sm: 0;
+    --radius-md: 0;
+    --radius-lg: 0;
+    --radius-pill: 0;
+    /* A shape, not a corner style: what pictures something round (the window
+       dots) uses this, so squaring the radii above cannot square it. */
+    --radius-circle: 50%;
 
     --measure-prose: 42rem;
     --measure-wide: 64rem;
@@ -176,16 +170,17 @@
 
     --dur-fast: 130ms;
     --dur-base: 160ms;
+    --dur-stagger: 40ms;
     --ease-out: ease-out;
 
     /* ------------------------------------------------------------------ */
     /* Tier 3 — component aliases                                          */
     /* Consumed by components; never redeclared by route or theme.          */
     /* ------------------------------------------------------------------ */
-    --code-bg: light-dark(var(--p-neutral-50), var(--p-ink-975));
-    --code-toolbar-bg: light-dark(var(--p-neutral-100), var(--p-ink-900));
-    --code-text: light-dark(var(--p-ink-900), var(--p-neutral-200));
-    --code-muted: light-dark(var(--p-neutral-600), var(--p-neutral-400));
+    --code-bg: light-dark(var(--p-zinc-100), var(--p-zinc-925));
+    --code-toolbar-bg: light-dark(var(--p-zinc-200), var(--p-zinc-900));
+    --code-text: light-dark(var(--p-zinc-900), var(--p-zinc-200));
+    --code-muted: light-dark(var(--p-zinc-600), var(--p-zinc-400));
     --code-border: var(--color-border);
     /* Code sizing started from the HashiCorp developer docs (inline code at
        0.875 of its text, blocks at body size) and was then taken one step
@@ -294,6 +289,7 @@
     :root {
       --dur-fast: 0.01ms;
       --dur-base: 0.01ms;
+      --dur-stagger: 0ms;
     }
   }
 
@@ -303,10 +299,10 @@
   @media (prefers-contrast: more) {
     :root {
       --color-text-body: var(--color-text);
-      --color-text-muted: light-dark(var(--p-ink-900-a84), var(--p-white-a78));
-      --color-text-subtle: light-dark(var(--p-ink-900-a66), var(--p-white-a60));
-      --color-border: light-dark(var(--p-ink-900-a66), var(--p-white-a60));
-      --color-border-subtle: light-dark(var(--p-ink-900-a16), var(--p-white-a16));
+      --color-text-muted: light-dark(var(--p-zinc-800), var(--p-zinc-300));
+      --color-text-subtle: light-dark(var(--p-zinc-700), var(--p-zinc-300));
+      --color-border: light-dark(var(--p-zinc-600), var(--p-zinc-400));
+      --color-border-subtle: light-dark(var(--p-zinc-300), var(--p-zinc-700));
     }
   }
 

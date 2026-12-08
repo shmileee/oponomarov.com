@@ -337,8 +337,24 @@ for (const page of pages) {
   }
 }
 
+// V17 - window dots stay round. The corner radii are a style the design may
+//       square off; the dots picture real window controls, and when they took
+//       --radius-pill they went square on the portfolio while expressive-code's
+//       terminal frames on the blog kept round ones.
+{
+  const tokens = readFileSync(join(styles, "tokens.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const primitives = readFileSync(join(styles, "primitives.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  if (!/--radius-circle:\s*50%;/.test(tokens)) {
+    throw new Error("tokens.css must declare --radius-circle: 50%; the window dots are circles whatever the corner radii are.");
+  }
+  const dots = /\.exhibit-dots\s*>\s*i\s*\{([^}]*)\}/.exec(primitives);
+  if (!dots || !/border-radius:\s*var\(--radius-circle\)/.test(dots[1])) {
+    throw new Error("The .exhibit-dots > i rule in primitives.css must set border-radius: var(--radius-circle), so the window dots stay round like expressive-code's.");
+  }
+}
+
 console.log(
   `Verified the design system: ${pages.length} pages on one stylesheet set and one theme script, ` +
   `${cssSources.length} fully layered stylesheets with no !important and no stray colours, ` +
-  `every table a reachable scroll region, every image sized, expressive-code layered and scrolling in its own frame, keycaps sized like inline code, and everything inside its byte budget.`,
+  `every table a reachable scroll region, every image sized, expressive-code layered and scrolling in its own frame, keycaps sized like inline code, round window dots, and everything inside its byte budget.`,
 );

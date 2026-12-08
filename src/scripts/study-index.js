@@ -16,16 +16,19 @@ function setupStudyIndex(signal) {
   if (!grid || !status || filters.length === 0) return;
 
   const cards = [...grid.querySelectorAll("[data-case-card]")];
-  let activeTopic = "all";
+  const requested = new URLSearchParams(window.location.search).get("topic");
+  let activeTopic = filters.some((filter) => filter.dataset.topicFilter === requested) ? requested : "all";
   let expanded = false;
 
   const render = () => {
     let visibleCount = 0;
+    let revealed = 0;
     for (const card of cards) {
       const topics = (card.dataset.topics || "").split("|");
       const matches = activeTopic === "all" || topics.includes(activeTopic);
       const collapsed = card.dataset.initiallyHidden === "true";
       const visible = matches && (activeTopic !== "all" || expanded || !collapsed || !toggle);
+      if (visible && card.hidden) card.style.setProperty("--stagger", String(Math.min(revealed++, 8)));
       card.hidden = !visible;
       if (visible) visibleCount += 1;
     }
@@ -45,18 +48,60 @@ function setupStudyIndex(signal) {
       : `Showing ${visibleCount} of ${total} case ${total === 1 ? "study" : "studies"}${activeTopic === "all" ? "" : ` on ${activeLabel}`}`;
   };
 
+  /* The client router keeps its own entry in history.state, so it is passed
+     through untouched, as reader.js does. A filtered link carries #index so
+     it opens on the list rather than the top of the page. */
+  const syncUrl = () => {
+    const url = new URL(window.location.href);
+    if (activeTopic === "all") {
+      url.searchParams.delete("topic");
+    } else {
+      url.searchParams.set("topic", activeTopic);
+      if (!url.hash) url.hash = "index";
+    }
+    history.replaceState(history.state, "", url);
+  };
+
   for (const filter of filters) {
     filter.addEventListener("click", () => {
       activeTopic = filter.dataset.topicFilter || "all";
+      grid.dataset.animate = "";
+      /* Every match re-enters, so a filter that only removes cards still
+         shows that the list changed. The style read (not layout) makes the
+         hidden state count as the "before" for @starting-style. */
+      for (const card of cards) card.hidden = true;
+      void getComputedStyle(cards[0]).display;
       render();
+      syncUrl();
     }, { signal });
   }
   toggle?.addEventListener("click", () => {
     expanded = !expanded;
+    grid.dataset.animate = "";
     render();
     if (!expanded) document.querySelector("#index")?.scrollIntoView({ block: "start" });
   }, { signal });
   render();
+}
+
+/* From 48rem the steps show and the summary is hidden, but a closed
+   <details> still reads as "collapsed" to a screen reader. Going back to a
+   phone width restores whatever the reader had chosen there. */
+function syncArcFold(signal) {
+  const fold = document.querySelector("[data-arc-fold]");
+  if (!fold || !CSS.supports("selector(::details-content)")) return;
+  const wide = window.matchMedia("(width >= 48rem)");
+  let foldedOpen = fold.open;
+  const sync = () => {
+    if (wide.matches) {
+      foldedOpen = fold.open;
+      fold.open = true;
+    } else {
+      fold.open = foldedOpen;
+    }
+  };
+  sync();
+  wide.addEventListener("change", sync, { signal });
 }
 
 const { setupReader } = await import("./reader.js");
@@ -73,6 +118,7 @@ const init = () => {
   if (!document.querySelector("[data-case-grid]")) return;
   controller = new AbortController();
   setupStudyIndex(controller.signal);
+  syncArcFold(controller.signal);
   setupReader({ signal: controller.signal });
 };
 

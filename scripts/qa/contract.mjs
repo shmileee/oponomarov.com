@@ -12,6 +12,7 @@ const NAMES = [
   'CONTRAST', 'WIDE TRACKS',
   'SECTION HEADINGS', 'COMMENTS HEADING', 'TABLE HEADERS', 'KEYCAPS', 'PROSE PARAGRAPHS',
   'GUTTER PARITY', 'INLINE CODE REFLOW', 'BLOCK EDGES', 'LAYOUT SHIFT',
+  'FIELD TEXT',
 ];
 const THEMES = ['light', 'dark'];
 const key = (r) => JSON.stringify([r.route, r.viewport, r.colorScheme]);
@@ -423,6 +424,17 @@ export function evaluateContract(raw) {
   for (const r of good) {
     if (!Number.isFinite(r.layoutShift?.total)) { fail(24, r, 'layout shift probe', r.layoutShift, 'a summed layout-shift score'); continue; }
     if (r.layoutShift.total > 0.01) fail(24, r, `cumulative layout shift${r.layoutShift.sources?.length ? ` (${r.layoutShift.sources.slice(0, 3).join('; ')})` : ''}`, r.layoutShift.total, '<= 0.01 (nothing moves after the first paint)');
+  }
+  /* S25 - every text field is set at 16px or more, hidden ones included (a
+     dialog's field is tapped once it opens). iOS Safari zooms the page into a
+     smaller field on tap and leaves the reader to pinch back out; the
+     Dotfiles shortcut search did this at 14px. A missing list is missing
+     evidence; a page with no fields passes on an empty one. */
+  for (const r of good) {
+    if (!Array.isArray(r.textFields)) { fail(25, r, 'text field probe', r.textFields, 'a list of text fields'); continue; }
+    for (const field of r.textFields) {
+      if (!(field.fontSize >= 16)) fail(25, r, `${field.sel} font-size`, field.fontSize, '>= 16px (iOS Safari zooms into a smaller field)');
+    }
   }
   return scenarios;
 }

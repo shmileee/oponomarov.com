@@ -65,14 +65,17 @@
     box-shadow: var(--shadow-raised);
   }
 
+  /* reader.js points --reader-origin at the card that opened the study, so
+     the panel grows out of it. */
   .reader[open] .reader-shell {
+    transform-origin: var(--reader-origin, 50% 0);
     animation: reader-in var(--dur-base) var(--ease-out);
   }
 
   @keyframes reader-in {
     from {
       opacity: 0;
-      transform: translateY(var(--space-3));
+      transform: translateY(var(--space-3)) scale(0.97);
     }
 
     to {
@@ -235,6 +238,28 @@
 
   .reader-study > .reader-dek[hidden] {
     display: none;
+  }
+
+  /* Role and evidence under the dek, as the study page's header sets them
+     (components/article.css); the homepage card no longer shows them. */
+  .reader-study > .reader-dek:has(+ .reader-proof:not([hidden])) {
+    margin-block-end: 0;
+  }
+
+  .reader-study > .reader-proof {
+    margin: var(--space-6) 0 var(--space-10);
+  }
+
+  .reader-study > .reader-proof[hidden] {
+    display: none;
+  }
+
+  .reader-proof dt {
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    letter-spacing: normal;
+    text-transform: none;
   }
 
   /* Prose composition: containment only; typography belongs to `.prose`. */
