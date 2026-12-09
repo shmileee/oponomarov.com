@@ -313,6 +313,9 @@ for (const destination of [
   if (!contactHtml.includes(destination)) throw new Error(`Contact page is missing ${destination}`);
 }
 if (contactHtml.indexOf('id="email"') > contactHtml.indexOf('id="opportunities-title"')) throw new Error("Contact page shows the opportunity statement before the ways to get in touch");
+for (const [section, html] of [["portfolio", portfolioHomeHtml], ["blog", blogHtml], ["contact", contactHtml]]) {
+  if (!html.includes("<!--email_off-->") || !html.includes("<!--/email_off-->")) throw new Error(`${section} lost the markers that keep Cloudflare from hiding addresses`);
+}
 if (docsHtml.includes("View shmileee/dotfiles on GitHub")) throw new Error("Dotfiles still duplicates the GitHub link in its shared shell");
 if (blogHomeHtml.includes("<span>#")) throw new Error("Notes topic labels still use hashtag prefixes");
 
