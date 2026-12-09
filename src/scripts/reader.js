@@ -1,3 +1,4 @@
+import { navigate as routerNavigate } from "astro:transitions/client";
 import { isGuardedArrowTarget, visibleFocusables } from "./reader-focus.js";
 import { createContentLoader, createManifestIndex, isPrimarySameTab, isReaderState, STUDY_HASH } from "./reader-model.js";
 
@@ -8,12 +9,11 @@ export function setupReader({ signal } = {}) {
   const dialog = document.querySelector("[data-reader]");
   if (!(dialog instanceof HTMLDialogElement)) return;
   const portfolioDocumentTitle = document.title;
-  /* Under the client router the reader keeps out of the history stack: it
-     shows the open study in the URL with replaceState and clears it on close,
-     so Back leaves the homepage the way it does everywhere else, and never
-     lands on an entry the router would answer by re-rendering the page under
-     the open dialog. Without the router (a plain load) it keeps the published
-     behaviour: opening pushes an entry and Back closes the dialog. */
+  /* Opening a study adds a history entry, so Back closes it. Under the
+     client router the entry is pushed through the router's own navigate():
+     Back from an entry the router did not record is answered by re-rendering
+     the page under the open dialog, while its own same-page #hash step is
+     answered by restoring the scroll position only. */
   const routed = Boolean(document.querySelector('meta[name="astro-view-transitions-enabled"]'));
 
   const manifestNode = dialog.querySelector("[data-reader-manifest]");
@@ -74,7 +74,7 @@ export function setupReader({ signal } = {}) {
   };
 
   const closeReader = () => {
-    if (!routed && isReaderState(history.state)) {
+    if (isReaderState(history.state)) {
       if (closingMarkedEntry) return;
       closingMarkedEntry = true;
       hideReader();
@@ -92,14 +92,13 @@ export function setupReader({ signal } = {}) {
   const updateHistory = (entry, mode) => {
     const hash = `#study-${entry.id}`;
     if (mode === "none") return;
-    if (routed || mode === "replace") {
-      const state = !routed && isReaderState(history.state)
-        ? { portfolioReader: true, id: entry.id }
-        : history.state;
-      history.replaceState(state, "", hash);
-    } else if (mode === "push") {
-      history.pushState({ portfolioReader: true, id: entry.id }, "", hash);
+    if (mode === "push") {
+      const state = { portfolioReader: true, id: entry.id };
+      if (routed) void routerNavigate(hash, { history: "push", state });
+      else history.pushState(state, "", hash);
+      return;
     }
+    history.replaceState(isReaderState(history.state) ? { ...history.state, id: entry.id } : history.state, "", hash);
   };
 
   const renderStudy = (entry, content) => {
