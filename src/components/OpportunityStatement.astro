@@ -12,7 +12,7 @@ const { contactPage = false } = Astro.props;
     <p>My focus is AWS, Kubernetes, Terraform, GitOps, and developer self-service. If that fits the problems your team is tackling, I’d like to hear about the role.</p>
   </div>
   <div class="hero-actions">
-    <a class="primary-link" href={contactPage ? "#email" : "/contact/"}>Discuss an opportunity →</a>
-    <a class="secondary-link" href="https://cv.oponomarov.com/cv.pdf">Download the CV (PDF) ↓</a>
+    {!contactPage && <a class="primary-link" href="/contact/">Discuss an opportunity →</a>}
+    <a class="secondary-link" href="https://cv.oponomarov.com/cv.pdf">Open the CV (PDF) ↗</a>
   </div>
 </section>

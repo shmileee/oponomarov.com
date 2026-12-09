@@ -146,6 +146,10 @@ if (themeColor) themeColor.content = themeColor.dataset[document.documentElement
     <slot name="head" />
   </head>
   <body data-app={activeApp} data-pagefind-ignore={indexable ? undefined : "all"}>
+    {/* Cloudflare's Email Address Obfuscation rewrites anything shaped like
+        an address, `git@github.com` in a code sample included, to "[email
+        protected]" until its script runs. These markers switch it off. */}
+    <!--email_off-->
     <a class="skip-link" href="#main-content" data-pagefind-ignore>Skip to content</a>
     <SiteHeader activeApp={activeApp} showProgress={showProgress} />
     <div class="page" data-pagefind-body={indexable || undefined}>
@@ -154,5 +158,6 @@ if (themeColor) themeColor.content = themeColor.dataset[document.documentElement
     <SiteFooter activeApp={activeApp} />
     <BackToTop />
     <ContentInteractions />
+    <!--/email_off-->
   </body>
 </html>
