@@ -158,12 +158,12 @@ const readerManifest = studies.map((study) => ({
         <p class="filter-status wide" aria-live="polite" data-filter-status></p>
         <div class="case-grid wide" data-case-grid data-pagefind-ignore>
           {studies.map((study, index) => (
-            <a class:list={["case-card", { "case-card-featured": study.entry.data.featured }]} href={study.href} data-case-card data-open-study={study.folder} data-topics={study.entry.data.topics.join("|")} data-initially-hidden={String(index >= initiallyVisible)}>
+            <a class:list={["case-card", { "case-card-featured": study.entry.data.featured }]} href={study.href} data-case-card data-open-study={study.folder} data-topics={study.entry.data.topics.join("|")} data-initially-hidden={String(index >= initiallyVisible)} aria-labelledby={`case-title-${study.folder}`} aria-describedby={`case-summary-${study.folder}`}>
               <span class="case-card-number">{formatCaseNumber(study.number)}{study.entry.data.featured && " · featured"}{study.entry.data.cardLabel && ` · ${study.entry.data.cardLabel}`}</span>
-              <span class="case-card-title">{study.entry.data.title}</span>
-              <span class="case-card-summary" set:html={renderInline(study.entry.data.summary, inlineContexts.card)} />
+              <h3 class="case-card-title" id={`case-title-${study.folder}`}>{study.entry.data.title}</h3>
+              <span class="case-card-summary" id={`case-summary-${study.folder}`} set:html={renderInline(study.entry.data.summary, inlineContexts.card)} />
               <span class="case-card-topics">{study.entry.data.topics.map((topic) => <span>{topicTag(topic)}</span>)}</span>
-              <span class="case-card-action">{study.entry.data.spotlight ? "full story ↑" : "read →"}</span>
+              <span class="case-card-action">read →</span>
             </a>
           ))}
         </div>
