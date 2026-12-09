@@ -30,11 +30,9 @@ const linkedin = "https://www.linkedin.com/in/aleksandr-ponomarov";
               subset without Ł, and the uppercase meta line drew the one
               letter in a fallback font. The structured data keeps the
               Polish spelling, which is never rendered. */}
-          <span>Wroclaw, Poland</span><span>CET</span><span>Replies within a few days</span>
+          <span>Wroclaw, Poland</span><span>CET/CEST</span><span>Replies within a few days</span>
         </p>
       </section>
-
-      <OpportunityStatement contactPage />
 
       {/* Each card is one link, named by its heading and stretched over the
           card by the link's ::after (cards.css), so a screen reader hears
@@ -63,10 +61,12 @@ const linkedin = "https://www.linkedin.com/in/aleksandr-ponomarov";
 
           <li class="contact-method" id="linkedin">
             <div class="contact-method__head"><span class="contact-method__number">02 · professional</span></div>
-            <h2><a href={linkedin} rel="me">Connect on LinkedIn</a></h2>
+            <h2><a href={linkedin} rel="me" aria-describedby="contact-linkedin-address">Connect on LinkedIn</a></h2>
             <p>Useful for professional introductions, roles, collaborations, and staying in touch.</p>
             <div class="contact-method__action">
-              <span class="contact-method__target">Open LinkedIn <span aria-hidden="true">↗</span></span>
+              {/* LinkedIn's own short form: the full address is too long
+                  for one line of a three-column card. */}
+              <span class="contact-method__target"><span id="contact-linkedin-address">in/aleksandr-ponomarov</span> <span aria-hidden="true">↗</span></span>
             </div>
           </li>
 
@@ -80,6 +80,8 @@ const linkedin = "https://www.linkedin.com/in/aleksandr-ponomarov";
           </li>
         </ul>
       </section>
+
+      <OpportunityStatement contactPage />
 
       <section class="contact-note section">
         <div class="section-shell">
@@ -108,7 +110,7 @@ const linkedin = "https://www.linkedin.com/in/aleksandr-ponomarov";
          page not counted as secure), select the address on the card and
          copy the selection the old way; if even that is refused the
          selection stays, one keystroke from copied. */
-      const target = document.getElementById(button.getAttribute("aria-describedby") ?? "") ?? button.closest(".contact-method")?.querySelector<HTMLElement>(".contact-method__target > span:first-child");
+      const target = button.closest(".contact-method")?.querySelector<HTMLElement>(".contact-method__target > span:first-child");
       const copyBySelection = () => {
         if (!target) return false;
         const range = document.createRange();

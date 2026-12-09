@@ -312,6 +312,7 @@ for (const destination of [
 ]) {
   if (!contactHtml.includes(destination)) throw new Error(`Contact page is missing ${destination}`);
 }
+if (contactHtml.indexOf('id="email"') > contactHtml.indexOf('id="opportunities-title"')) throw new Error("Contact page shows the opportunity statement before the ways to get in touch");
 if (docsHtml.includes("View shmileee/dotfiles on GitHub")) throw new Error("Dotfiles still duplicates the GitHub link in its shared shell");
 if (blogHomeHtml.includes("<span>#")) throw new Error("Notes topic labels still use hashtag prefixes");
 
