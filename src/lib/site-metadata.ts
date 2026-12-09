@@ -6,7 +6,7 @@ export const siteOrigin = `https://${siteHost}`;
 
 /** The role the homepage leads with, and the Person's jobTitle in the
     structured data every page carries. */
-export const ownerRole = "Platform & Site Reliability Engineer";
+export const ownerRole = "Senior Platform & Site Reliability Engineer";
 
 /** The owner's profiles elsewhere. The structured data lists them as
     `sameAs`, which is how a search engine or an assistant ties these pages
@@ -28,12 +28,14 @@ export const themeColors = { light: "#fafafa", dark: "#09090b" } as const;
 
 export const sectionNames = {
   portfolio: "Portfolio",
-  blog: "Engineering Notes",
+  blog: "Engineering notes",
   dotfiles: "Dotfiles",
   contact: "Contact",
 } as const;
 
 export type SiteSection = keyof typeof sectionNames;
+
+const blogTagline = "Practical notes on platform engineering: what I built, what broke, and the trade-offs behind the fix.";
 
 /** The footer's one-line note on a page in no section (the 404). */
 export const siteNote = "Case studies, engineering notes, and Dotfiles documentation.";
@@ -41,7 +43,7 @@ export const siteNote = "Case studies, engineering notes, and Dotfiles documenta
 /** The footer's one-line note per section. */
 export const sectionNotes = {
   portfolio: "Case studies from building infrastructure platforms and reliable delivery systems.",
-  blog: "Field notes on infrastructure, reliability, delivery, and the tools around them.",
+  blog: blogTagline,
   dotfiles: "A reproducible workstation and the reasoning behind it.",
   contact: "One shared contact point for the portfolio, engineering notes, and Dotfiles.",
 } as const;
@@ -52,8 +54,8 @@ export const sectionNotes = {
  * string, so the two can never drift apart.
  */
 export const pageDescriptions = {
-  home: "Platform & Site Reliability Engineer — case studies from building the infrastructure backbone of an industrial IoT company.",
-  blog: "Practical notes on platform engineering: what I built, what broke, and the trade-offs behind the fix.",
+  home: `${ownerRole} — case studies from building the infrastructure backbone of an industrial IoT company.`,
+  blog: blogTagline,
   contact: "For roles, collaborations, technical conversations, or questions about something I’ve published, choose the channel that fits.",
 } as const;
 
@@ -75,7 +77,7 @@ export function categoryDescription(label: string, titles: readonly string[]): s
 /** The document title: the page first, then its section, then the site.
     Ten open tabs, a history list and a search result all show the start of
     the title, and with the site name first they all read "Oleksandr
-    Ponomarov - Engineering Notes - ..." to the same cut. A hub page (a
+    Ponomarov - Engineering notes - ..." to the same cut. A hub page (a
     section's own root) has no page title and keeps the name first. */
 export function documentTitle(section: SiteSection | undefined, pageTitle?: string) {
   const sectionName = section && sectionNames[section];

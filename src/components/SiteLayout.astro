@@ -60,7 +60,7 @@ const documentTitle = formatDocumentTitle(activeApp, isSectionRoot ? undefined :
 const plainTitle = title ?? (activeApp ? products[activeApp] : ownerName);
 /* The card a link unfurls into leads with the page's own title: LinkedIn
    shows about 70 characters of og:title and Telegram little more, so the
-   " - Engineering Notes - Oleksandr Ponomarov" suffix the browser tab
+   " - Engineering notes - Oleksandr Ponomarov" suffix the browser tab
    carries would cost the words that matter. og:site_name carries the name
    instead; a section root keeps its branded title, which is short. */
 const socialTitle = isSectionRoot ? documentTitle : plainTitle;
