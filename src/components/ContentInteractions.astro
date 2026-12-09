@@ -1,5 +1,8 @@
 <script>
   let controller: AbortController | undefined;
+  /* Kept across re-runs: a run after the page's content updates would
+     otherwise take a fold this script had opened for the reader's choice. */
+  const foldStates = new WeakMap<HTMLDetailsElement, { summaryHidden: boolean; chosen: boolean }>();
 
   const initContentInteractions = () => {
     controller?.abort();
@@ -356,6 +359,31 @@
       lightbox.querySelector("[data-lightbox-close]")?.addEventListener("click", close, { signal });
       lightbox.addEventListener("close", () => { opener?.focus(); opener = null; }, { signal });
     }
+
+    /* A fold whose summary the layout hides on a wide screen shows its
+       content anyway, but a closed <details> still reads as "collapsed" to a
+       screen reader, so it is opened there. Narrowing again restores what the
+       reader had chosen. */
+    document.querySelectorAll<HTMLDetailsElement>("details[data-wide-fold]").forEach((fold) => {
+      const summary = fold.querySelector(":scope > summary");
+      if (!summary) return;
+      const state = foldStates.get(fold) ?? { summaryHidden: false, chosen: fold.open };
+      foldStates.set(fold, state);
+      const sync = () => {
+        const hidden = getComputedStyle(summary).display === "none";
+        if (hidden === state.summaryHidden) return;
+        state.summaryHidden = hidden;
+        if (hidden) {
+          state.chosen = fold.open;
+          fold.open = true;
+        } else {
+          fold.open = state.chosen;
+        }
+      };
+      const observer = new ResizeObserver(sync);
+      observer.observe(document.documentElement);
+      signal.addEventListener("abort", () => observer.disconnect());
+    });
 
     const filter = document.querySelector<HTMLElement>("[data-shortcut-filter]");
     const input = filter?.querySelector<HTMLInputElement>("[data-shortcut-query]");

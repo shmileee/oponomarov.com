@@ -84,26 +84,6 @@ function setupStudyIndex(signal) {
   render();
 }
 
-/* From 48rem the steps show and the summary is hidden, but a closed
-   <details> still reads as "collapsed" to a screen reader. Going back to a
-   phone width restores whatever the reader had chosen there. */
-function syncArcFold(signal) {
-  const fold = document.querySelector("[data-arc-fold]");
-  if (!fold || !CSS.supports("selector(::details-content)")) return;
-  const wide = window.matchMedia("(width >= 48rem)");
-  let foldedOpen = fold.open;
-  const sync = () => {
-    if (wide.matches) {
-      foldedOpen = fold.open;
-      fold.open = true;
-    } else {
-      fold.open = foldedOpen;
-    }
-  };
-  sync();
-  wide.addEventListener("change", sync, { signal });
-}
-
 const { setupReader } = await import("./reader.js");
 
 let controller;
@@ -118,7 +98,6 @@ const init = () => {
   if (!document.querySelector("[data-case-grid]")) return;
   controller = new AbortController();
   setupStudyIndex(controller.signal);
-  syncArcFold(controller.signal);
   setupReader({ signal: controller.signal });
 };
 

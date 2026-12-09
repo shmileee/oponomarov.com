@@ -36,7 +36,7 @@
     margin-block-start: var(--space-10);
   }
 
-  .arc-fold > summary {
+  :is(.arc-fold, .topic-fold) > summary {
     display: flex;
     align-items: center;
     gap: var(--space-3);
@@ -52,22 +52,22 @@
     transition: color var(--dur-fast) var(--ease-out);
   }
 
-  .arc-fold > summary::-webkit-details-marker {
+  :is(.arc-fold, .topic-fold) > summary::-webkit-details-marker {
     display: none;
   }
 
-  .arc-fold > summary::before {
+  :is(.arc-fold, .topic-fold) > summary::before {
     inline-size: var(--space-4);
     color: var(--color-accent);
     content: "+";
     text-align: center;
   }
 
-  .arc-fold[open] > summary::before {
+  :is(.arc-fold, .topic-fold)[open] > summary::before {
     content: "\2212";
   }
 
-  .arc-fold > summary:hover {
+  :is(.arc-fold, .topic-fold) > summary:hover {
     color: var(--color-accent);
   }
 
@@ -703,11 +703,12 @@
      chip in the subtle tone. One chip vocabulary across the two indexes. */
   .topic-directory {
     margin-block-start: var(--space-10);
-    border-block-start: var(--border-width) solid var(--color-border-subtle);
-    padding-block-start: var(--space-5);
   }
 
+  /* Below the sidebar layout the fold's summary names the topics; the label
+     returns with the sidebar, where the fold is shown outright. */
   .topic-directory-label {
+    display: none;
     margin: 0 0 var(--space-3);
     color: var(--color-text-subtle);
     font-family: var(--font-mono);
@@ -761,6 +762,37 @@
     flex: 0 0 auto;
     color: var(--color-text-subtle);
     font-variant-numeric: tabular-nums;
+  }
+
+  .topic-fold[open] > ul {
+    margin-block-start: var(--space-5);
+  }
+
+  /* A browser that cannot force closed content visible keeps the fold in
+     the sidebar too, which still reaches every topic. */
+  @container (width >= 64rem) {
+    @supports selector(::details-content) {
+      .topic-directory {
+        border-block-start: var(--border-width) solid var(--color-border-subtle);
+        padding-block-start: var(--space-5);
+      }
+
+      .topic-directory-label {
+        display: block;
+      }
+
+      .topic-fold > summary {
+        display: none;
+      }
+
+      .topic-fold::details-content {
+        content-visibility: visible;
+      }
+
+      .topic-fold[open] > ul {
+        margin-block-start: 0;
+      }
+    }
   }
 
   .archive-years {

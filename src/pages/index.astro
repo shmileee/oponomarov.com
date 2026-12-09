@@ -97,8 +97,8 @@ const readerManifest = studies.map((study) => ({
         <h2>{arcIntroEntry.data.title}</h2>
         <div class="prose"><ArcIntroContent /></div>
         {/* Closed so a phone starts folded. From 48rem cards.css hides the
-            summary and study-index.js opens the fold. */}
-        <details class="arc-fold wide" data-arc-fold>
+            summary and ContentInteractions opens the fold. */}
+        <details class="arc-fold wide" data-wide-fold>
           <summary>Read the four-year story</summary>
           <div class="arc-list">
             {renderedArc.map(({ entry, Content, links }) => (

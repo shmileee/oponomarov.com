@@ -42,11 +42,16 @@ const categories = [...categoryCounts].sort(([a, countA], [b, countB]) => countB
           {categories.length > 0 && (
             <nav class="topic-directory" aria-labelledby="topic-directory-title">
               <p class="topic-directory-label" id="topic-directory-title">Browse by topic</p>
-              <ul>
-                {categories.map(([category, count]) => (
-                  <li><a href={`/blog/categories/${category}/`}><span class="topic-directory-tag">{topicTag(category)}</span><span class="topic-directory-count" aria-label={`${count} ${count === 1 ? "note" : "notes"}`}>{count}</span></a></li>
-                ))}
-              </ul>
+              {/* Closed so a phone reaches the first note without scrolling
+                  past every topic; the sidebar layout shows them outright. */}
+              <details class="topic-fold" data-wide-fold>
+                <summary>Browse by topic</summary>
+                <ul>
+                  {categories.map(([category, count]) => (
+                    <li><a href={`/blog/categories/${category}/`}><span class="topic-directory-tag">{topicTag(category)}</span> <span class="topic-directory-count">{count}<span class="sr-only"> {count === 1 ? "note" : "notes"}</span></span></a></li>
+                  ))}
+                </ul>
+              </details>
             </nav>
           )}
         </header>
