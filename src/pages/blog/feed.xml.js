@@ -18,6 +18,7 @@ export async function GET(context) {
     description: pageDescriptions.blog,
     site: new URL("/blog/", context.site).href,
     xmlns: { atom: "http://www.w3.org/2005/Atom" },
+    stylesheet: "/blog/feed.css",
     customData: `<language>en</language><atom:link href="${self}" rel="self" type="application/rss+xml"/>`,
     items: posts.map((post) => ({
       title: post.data.title,

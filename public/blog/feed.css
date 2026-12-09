@@ -1,0 +1,135 @@
+/* What a browser shows when someone opens the feed itself; feed readers
+   ignore it. Browsers have dropped XSLT (Chrome 155), so this styles the raw
+   RSS elements: nothing here can become a link, and the one line of help
+   lives in generated content. */
+@namespace atom url("http://www.w3.org/2005/Atom");
+
+@font-face {
+  font-family: "Inter Display";
+  font-weight: 500 800;
+  font-display: swap;
+  src: url("/assets/fonts/inter-display-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/assets/fonts/public-sans-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
+}
+
+* {
+  display: none;
+}
+
+rss {
+  --bg: #fafafa;
+  --text: #09090b;
+  --body: #3f3f46;
+  --muted: #52525b;
+  --rule: #d4d4d8;
+  --accent: #1d4ed8;
+
+  display: block;
+  min-block-size: 100vh;
+  margin: 0;
+  padding: 4rem 1.5rem 6rem;
+  background: var(--bg);
+  color: var(--body);
+  font-family: "Public Sans", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+@media (prefers-color-scheme: dark) {
+  rss {
+    --bg: #09090b;
+    --text: #fafafa;
+    --body: #d4d4d8;
+    --muted: #a1a1aa;
+    --rule: #3f3f46;
+    --accent: #60a5fa;
+  }
+}
+
+channel {
+  display: block;
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+
+channel > title {
+  display: block;
+  color: var(--text);
+  font-family: "Inter Display", "Public Sans", system-ui, sans-serif;
+  font-size: clamp(2.5rem, 9vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+channel > description {
+  display: block;
+  margin-block-start: 1.25rem;
+}
+
+atom|link {
+  display: block;
+  margin-block: 2.5rem 3.5rem;
+  border: 1px solid var(--rule);
+  padding: 1rem 1.25rem;
+  color: var(--text);
+}
+
+atom|link::before {
+  display: block;
+  content: "This is the RSS feed of these notes. To follow them, copy this page’s address into your feed reader:";
+}
+
+atom|link::after {
+  display: block;
+  margin-block-start: 0.5rem;
+  color: var(--accent);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  content: attr(href);
+}
+
+item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  border-block-start: 1px solid var(--rule);
+  padding-block: 1.25rem;
+}
+
+item > pubDate {
+  display: block;
+  order: -1;
+  color: var(--muted);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+
+item > title {
+  display: block;
+  color: var(--text);
+  font-family: "Inter Display", "Public Sans", system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+item > description {
+  display: block;
+  font-size: 0.9375rem;
+}
