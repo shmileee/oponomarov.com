@@ -324,11 +324,22 @@ for (const variant of expectedAdmonitionKinds) {
 }
 if (admonitionHtml.includes('class="admonition ') || /(?:ℹ️|⚠️|💡)/u.test(admonitionHtml)) throw new Error("Legacy HTML or emoji callouts remain in built content");
 
+// A line break next to an inline Astro link can disappear during compilation.
+// Check the emitted prose, including the space after each closing anchor.
+const aboutHtml = readFileSync(join(dist, "about/index.html"), "utf8");
+const aboutArticle = aboutHtml.match(/<article\b[^>]*data-article-body[^>]*>([\s\S]*?)<\/article>/)?.[1];
+if (!aboutArticle) throw new Error("About page is missing its article body");
+for (const [, paragraph] of aboutArticle.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)) {
+  if (/[\p{L}\p{N}]<a\b|<\/a>[\p{L}\p{N}]/u.test(paragraph)) {
+    throw new Error("Missing space next to an About page link in " + paragraph.replace(/<[^>]*>/g, ""));
+  }
+}
+
 for (const [section, html] of [
   ["portfolio", portfolioHomeHtml],
   ["blog", blogHomeHtml],
   ["dotfiles", docsHomeHtml],
-  ["about", readFileSync(join(dist, "about/index.html"), "utf8")],
+  ["about", aboutHtml],
   ["contact", contactHtml],
 ]) {
   if (!html.includes('aria-label="Site sections"')) throw new Error(`${section} does not use the shared product shell`);

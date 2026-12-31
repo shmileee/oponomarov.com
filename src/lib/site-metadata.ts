@@ -56,7 +56,7 @@ export const sectionNotes = {
  * string, so the two can never drift apart.
  */
 export const pageDescriptions = {
-  about: "I’m a senior platform and site reliability engineer in Wroclaw, Poland. I write about building and running infrastructure with AWS, Kubernetes and Terraform.",
+  about: "I’m a Senior Site Reliability Engineer at Two Hundred. I run an AWS and Kubernetes platform used by hundreds of engineers at an industrial IoT company.",
   home: `${ownerRole} sharing case studies and engineering notes on AWS, Kubernetes, Terraform and reliable software delivery.`,
   blog: blogTagline,
   contact: "For roles, collaborations, technical conversations, or questions about something I’ve published, choose the channel that fits.",

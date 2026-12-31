@@ -8,39 +8,41 @@ import { aboutTitle, ownerName, pageDescriptions } from "../lib/site-metadata";
   <ArticleShell
     eyebrow="About"
     title={ownerName}
-    description="I’m a senior platform and site reliability engineer based in Wrocław, Poland. I’ve worked on infrastructure for a decade. For four of those years, I ran the platform for a few hundred engineers at an industrial IoT company."
+    description="I’m a senior platform and site reliability engineer based in Wrocław, Poland. In 2016, I ran build servers as a test engineer at Tieto. Today I run an AWS and Kubernetes platform that hundreds of engineers use to deploy their services."
   >
-    <h2 id="platform-engineering">What changes when a team can see the plan?</h2>
+    <h2 id="platform-engineering">What I work on</h2>
     <p>
-      In my first six weeks at that company, I upgraded Kubernetes four times. Back then, engineers
-      applied infrastructure changes by hand. A reviewer could read a pull request and still have
-      to guess what would change in a running cluster.
+      Since August 2022, I’ve worked as a Senior Site Reliability Engineer at Two Hundred, consulting for an industrial IoT company.
+      I look after the company’s platform across multiple AWS accounts and regions.
     </p>
     <p>
-      I introduced Atlantis for Terraform plans and built a bot that
-      <a href="/case-studies/making-infrastructure-changes-boring/">shows the Kubernetes changes in the pull request</a>
-      using manifests rendered by Argo CD. Once reviewers had those previews, we could start
-      deploying to Kubernetes on merge.
+      Launching a new region used to take weeks. I co-led the move to a <a href="/case-studies/environments-you-can-create-and-destroy-with-one-command/">cell-based architecture</a>.
+      Each cell has its own network, Kubernetes cluster and deployment tooling. We can now bring up a region with one reviewed pull request.
     </p>
     <p>
-      That same review process let teams take on work that used to require several administrators.
-      I built a way to <a href="/case-studies/team-setup-as-one-pull-request/">set up a team with one pull request</a>.
-      One file describes who belongs to the team, who’s on call and where alerts should go.
-      Terramate turns that definition into Terraform configuration.
+      Setting up a new team used to take days of manual work.
+      I built a <a href="/case-studies/team-setup-as-one-pull-request/">self-service workflow</a> that lets teams configure repository access, chat channels, on-call schedules and alerts in one reviewed file.
+    </p>
+
+    <h2 id="background">How I got here</h2>
+    <p>
+      At Capgemini, I automated Kafka and Flink infrastructure for trading and risk systems.
+      At S3 Connected Health, I built CI/CD pipelines for medical device firmware written in C and C++.
+      At Appsilon, I ran an analytics platform for one of Apple’s finance departments and designed RStudio and Shiny environments on AWS and Azure.
+    </p>
+    <p>
+      I earned a bachelor’s degree in Computer Science and a master’s in Computer Science in Medicine at Wrocław University of Science and Technology.
+      I speak Ukrainian, Polish, English and Russian.
     </p>
 
     <h2 id="engineering-notes">What I write about</h2>
     <p>
-      I write the <a href="/blog/">engineering notes</a> for someone trying to reproduce a result.
-      Take our shared AWS infrastructure. The
-      <a href="/case-studies/turning-a-terraform-repository-into-a-product/">case study</a>
-      explains how we managed hundreds of Terraform stacks. The
-      <a href="/blog/posts/structuring-a-terraform-monorepo-with-terramate/">Terramate walkthrough</a>
-      shows how a directory path can tell a stack which account, region and environment to use.
+      In my <a href="/blog/">engineering notes</a>, I share the details I wish I’d had when I started a project.
+      My <a href="/blog/posts/structuring-a-terraform-monorepo-with-terramate/">Terramate walkthrough</a> shows how a directory path tells a Terraform stack which account, region and environment to use.
+      The <a href="/case-studies/turning-a-terraform-repository-into-a-product/">case study</a> explains how we used that convention to manage hundreds of stacks.
     </p>
     <p>
-      I also publish <a href="/dotfiles/">the setup I use to rebuild my workstation</a>,
-      from Ansible and chezmoi down to the keyboard shortcuts I use in tmux.
+      I also document <a href="/dotfiles/">how I rebuild my workstation</a> with Ansible and chezmoi.
     </p>
 
     <h2 id="contact">Get in touch</h2>
@@ -50,7 +52,7 @@ import { aboutTitle, ownerName, pageDescriptions } from "../lib/site-metadata";
     </p>
     <nav slot="footer" class="hero-actions" aria-label="Contact and experience">
       <a class="primary-link" href="/contact/">Contact me →</a>
-      <a class="secondary-link" href="https://cv.oponomarov.com/cv.pdf">Open the CV (PDF) ↗</a>
+      <a class="secondary-link" href="https://cv.oponomarov.com/cv.pdf">Open my CV (PDF) ↗</a>
     </nav>
   </ArticleShell>
 </SiteLayout>
