@@ -24,6 +24,7 @@ interface Props {
   readonly canonicalPath?: string;
   readonly article?: boolean;
   readonly publishedTime?: Date;
+  readonly modifiedTime?: Date;
   readonly tags?: readonly string[];
   readonly robots?: string;
   readonly searchType?: string;
@@ -43,6 +44,7 @@ const {
   canonicalPath = Astro.url.pathname,
   article = false,
   publishedTime,
+  modifiedTime,
   tags = [],
   indexable = true,
   robots = indexable ? "max-image-preview:large" : "noindex,follow",
@@ -76,7 +78,7 @@ const image = new URL(ogImage, canonicalOrigin);
 /* Only a page that is itself the canonical address describes itself: a
    redirect or the 404 would claim an article that lives elsewhere. */
 const jsonLd = indexable && activeApp
-  ? serializeStructuredData(structuredData({ section: activeApp, canonical, title: socialTitle, description, image, isSectionRoot, article, publishedTime, tags }))
+  ? serializeStructuredData(structuredData({ section: activeApp, canonical, title: socialTitle, description, image, isSectionRoot, article, publishedTime, modifiedTime, tags, markdownPath }))
   : undefined;
 ---
 
@@ -136,6 +138,7 @@ if (themeColor) themeColor.content = themeColor.dataset[document.documentElement
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${plainTitle} — ${ownerName}`} />
     {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
     {article && <meta property="article:author" content={ownerName} />}
     {tags.map((tag) => <meta property="article:tag" content={tag} data-pagefind-filter="tag[content]" />)}
     <meta name="twitter:card" content="summary_large_image" />

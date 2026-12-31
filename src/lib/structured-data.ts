@@ -19,6 +19,8 @@ export interface StructuredDataInput {
   readonly isSectionRoot: boolean;
   readonly article: boolean;
   readonly publishedTime?: Date;
+  readonly modifiedTime?: Date;
+  readonly markdownPath?: string;
   readonly tags?: readonly string[];
 }
 
@@ -68,6 +70,8 @@ export function structuredData(input: StructuredDataInput): Record<string, unkno
         url,
         mainEntityOfPage: url,
         headline: title,
+        articleSection: sectionNames[section],
+        isAccessibleForFree: true,
         description,
         image: image.href,
         inLanguage: "en",
@@ -75,6 +79,7 @@ export function structuredData(input: StructuredDataInput): Record<string, unkno
         publisher: { "@id": personId },
         isPartOf: { "@id": websiteId },
         ...(input.publishedTime && { datePublished: input.publishedTime.toISOString() }),
+        ...(input.modifiedTime && { dateModified: input.modifiedTime.toISOString() }),
         ...(input.tags?.length && { keywords: input.tags.join(", ") }),
       }
     : {
@@ -90,6 +95,15 @@ export function structuredData(input: StructuredDataInput): Record<string, unkno
         isPartOf: { "@id": websiteId },
         ...((isHome || section === "contact") && { mainEntity: { "@id": personId } }),
       };
+
+  /* The HTML and Markdown are two representations of the same work. */
+  if (input.markdownPath) {
+    page.encoding = {
+      "@type": "MediaObject",
+      encodingFormat: "text/markdown",
+      contentUrl: new URL(input.markdownPath, canonical).href,
+    };
+  }
 
   /* Home, then the section, then the page; the homepage and a section root
      a step from home need no trail. */

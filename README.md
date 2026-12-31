@@ -65,6 +65,29 @@ the engine via `repository_dispatch` using the `ci-templates/notify-engine.yaml`
 template (per-repo: `portfolio-updated` + `main`, `blog-updated` + `main`,
 `dotfiles-updated` + `master`).
 
+## Search and publication checks
+
+The optional post field `updated` is a timestamp for a substantive revision
+after publication. It takes precedence over Git history. With full blog
+history, a change to at least 30 words and 5% of the body counts as a
+revision. Imports, renames, formatting and maintenance commits are excluded.
+Source archives without history use explicit dates. RSS keeps the original
+publication date. Add topic and case study connections in
+`src/lib/related-reading.mjs` to update both HTML and Markdown.
+
+`npm run verify` validates discovery across all public pages, canonical URLs,
+the sitemap, robots.txt, social cards, structured data, RSS and Markdown.
+The deploy workflow only refreshes Cloudflare after Pages publishes main.
+It uses the repository variable `CF_ZONE_ID` and the Actions secret
+`CF_CACHE_PURGE_TOKEN` scoped to cache purge on the site zone. Without a
+token, existing entries expire normally. It refreshes public page and
+discovery URLs, leaving versioned assets and other hosts in cache.
+
+`node scripts/check-live.mjs` checks production without credentials. The
+Site availability workflow runs it twice an hour and on manual dispatch.
+The job summary includes response times, cache status and retries. GitHub
+can delay scheduled runs or pause inactive public repositories after 60 days.
+
 ## Local development
 
 Environment is managed with [mise](https://mise.jdx.dev/) (node) and

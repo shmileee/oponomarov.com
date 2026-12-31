@@ -77,11 +77,15 @@ const posts = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
     categories: z.union([z.string(), z.array(z.string())]).transform((value) => Array.isArray(value) ? value : [value]),
     /* Old slugs that redirect to this post. A post's slug is its file name
        without the date, so renaming the file changes the URL; the old name
        goes here and keeps resolving (src/lib/posts.ts, postRoutes). */
     aliases: z.array(slug).default([]),
+  }).refine(({ date, updated }) => !updated || (updated > date && updated.getTime() <= Date.now()), {
+    path: ["updated"],
+    message: "Use a real update time after publication and no later than today.",
   }),
 });
 

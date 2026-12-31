@@ -22,6 +22,8 @@ concurrency:
 
 jobs:
   build:
+    outputs:
+      refresh_paths: ${{ steps.paths.outputs.urls }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -43,6 +45,8 @@ jobs:
         with:
           repository: shmileee/blog
           path: content/blog
+          # Derive article modification dates from meaningful edits in this repo.
+          fetch-depth: 0
 
       - name: Checkout dotfiles content
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -86,6 +90,13 @@ jobs:
       - name: Browser QA
         run: npm run qa
 
+      - name: List public pages and search resources for this release
+        id: paths
+        if: github.event_name != 'pull_request'
+        run: |
+          urls=$(node scripts/cache-release.mjs list)
+          echo "urls=$urls" >> "$GITHUB_OUTPUT"
+
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
@@ -104,3 +115,26 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+  live:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.repository == 'shmileee/oponomarov.com'
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout trusted release scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Refresh public content in Cloudflare
+        env:
+          CACHE_PATHS: ${{ needs.build.outputs.refresh_paths }}
+          CF_ZONE_ID: ${{ vars.CF_ZONE_ID }}
+          CF_CACHE_PURGE_TOKEN: ${{ secrets.CF_CACHE_PURGE_TOKEN }}
+        run: node scripts/cache-release.mjs refresh
+      - name: Check production after publication
+        if: ${{ !cancelled() }}
+        run: node scripts/check-live.mjs

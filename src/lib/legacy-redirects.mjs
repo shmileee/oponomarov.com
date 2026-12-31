@@ -16,6 +16,8 @@ export const legacyRedirects = Object.freeze({
   "/blog/about/": "/contact/",
   "/blog/contact/": "/contact/",
   "/blog/dotfiles/": "/dotfiles/",
+  // The retired manual is linked from the current note on this setup.
+  "/dotfiles/opencode/": "/blog/posts/opencode-tmux-notifications/",
   "/dotfiles/hotkeys/": "/dotfiles/shortcuts/",
   "/dotfiles/what-how-and-why/": "/dotfiles/",
   "/features/Hotkeys/": "/dotfiles/shortcuts/",

@@ -1,0 +1,30 @@
+---
+import { getCollection } from "astro:content";
+import { loadCaseStudies } from "../lib/case-studies";
+import { relatedArticles, relatedReading } from "../lib/related-reading.mjs";
+
+interface Props {
+  href: string;
+  body?: string;
+}
+
+const { href, body } = Astro.props;
+const posts = await getCollection("posts");
+const link = relatedReading(href, body, posts, await loadCaseStudies());
+const articles = relatedArticles(href, body, posts);
+---
+
+{link && (
+  <p data-related-reading data-pagefind-ignore>
+    {link.lead} <a href={link.href}>{link.text}</a>.
+  </p>
+)}
+
+{articles.length > 0 && (
+  <nav aria-labelledby="related-articles-heading" data-pagefind-ignore>
+    <h2 id="related-articles-heading">Related articles</h2>
+    <ul>
+      {articles.map(({ href, title }) => <li><a href={href}>{title}</a></li>)}
+    </ul>
+  </nav>
+)}

@@ -3,10 +3,13 @@ import { getCollection, render } from "astro:content";
 import ArticleShell from "../../../components/ArticleShell.astro";
 import AuthorFollow from "../../../components/AuthorFollow.astro";
 import PageToc from "../../../components/PageToc.astro";
+import RelatedReading from "../../../components/RelatedReading.astro";
 import SiteLayout from "../../../components/SiteLayout.astro";
 import { inlineContexts, plainText, renderInline } from "../../../lib/inline-markdown";
 import { topicTag } from "../../../lib/topic-labels";
 import { postRoutes, slugForPost, sortPosts } from "../../../lib/posts";
+import { openCodeManual, openCodeNote } from "../../../lib/related-reading.mjs";
+import { postModifiedTime } from "../../../lib/post-updates.mjs";
 import { markdownPathFor } from "../../../lib/markdown-pages";
 import { readingMinutes } from "../../../lib/reading-time";
 
@@ -54,6 +57,7 @@ const href = `/blog/posts/${slugForPost(post)}/`;
   article
   searchType="Note"
   publishedTime={post.data.date}
+  modifiedTime={postModifiedTime(post)}
   tags={post.data.categories}
   markdownPath={markdownPathFor(href)}
 >
@@ -71,7 +75,14 @@ const href = `/blog/posts/${slugForPost(post)}/`;
       {post.data.categories.map((category: string) => <li><a href={`/blog/categories/${category}/`}>{topicTag(category)}</a></li>)}
     </ul>
     <PageToc slot="toc" headings={headings} />
+    {href === openCodeNote && (
+      <p data-pagefind-ignore>
+        The OpenCode setup is now archived. See the <a href={openCodeManual}>original configuration guide</a>
+        or the <a href="/dotfiles/">current workstation setup</a>.
+      </p>
+    )}
     <Content />
+    <RelatedReading href={href} body={post.body} />
     <AuthorFollow />
     <section slot="comments" class="comments-region" aria-labelledby="comments-title" data-pagefind-ignore><h2 id="comments-title">Comments</h2><div id="comments"></div></section>
   </ArticleShell>
