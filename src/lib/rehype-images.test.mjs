@@ -76,3 +76,14 @@ test("other posters and case-study posters without a full-width rendition keep t
 
   assert.equal(videos.value, markup);
 });
+
+test("sized blog recordings with a poster wait for play, without altering autoplay or unsized videos", () => {
+  const attrs = 'src="/blog-static/demo.mp4" poster="/blog-static/demo.webp" width="800" height="600"';
+  const player = `<video ${attrs} controls preload="metadata"></video>`;
+  const other = `<video ${attrs} autoplay preload="metadata"></video><video src="/blog-static/demo.mp4" preload="metadata"></video>`;
+  const videos = raw(player + other);
+  const parsed = element("video", [], { src: "/blog-static/demo.mp4", poster: "/blog-static/demo.webp", width: 800, height: 600, preload: "metadata" });
+  transform(root(videos, parsed));
+  assert.equal(videos.value, player.replace('preload="metadata"', 'preload="none"') + other);
+  assert.equal(parsed.properties.preload, "none");
+});

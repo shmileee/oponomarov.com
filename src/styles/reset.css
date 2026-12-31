@@ -100,7 +100,10 @@
     *::after {
       animation-duration: 0.01ms;
       animation-iteration-count: 1;
-      transition-duration: 0.01ms;
+      /* A positive duration here implicitly transitions every property,
+         including heading size and padding during the first layout.
+         Components opt into specific transitions with the motion tokens. */
+      transition: none;
     }
   }
 }

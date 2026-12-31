@@ -36,6 +36,11 @@ export const readManifest = () => (existsSync(MANIFEST_PATH) ? JSON.parse(readFi
 
 const attribute = (attributes, name) => new RegExp(`\\s${name}=("[^"]*"|'[^']*'|[^\\s>]+)`, "i").exec(attributes)?.[1]?.replace(/^["']|["']$/g, "");
 
+/* Blog recordings already have a sized poster. Reading MP4 metadata
+   can fetch a substantial part of the recording before anyone hits play. */
+const deferRecording = ({ src, poster, width, height, autoplay, autoPlay, preload }) =>
+  preload === "metadata" && src?.startsWith("/blog-static/") && poster && width && height && !autoplay && !autoPlay;
+
 export default function rehypeImages({ manifest = readManifest() } = {}) {
   const srcset = (entry) => entry.variants.map((variant) => `${variant.src} ${variant.width}w`).join(", ");
   /* A video poster has no srcset. Keep the case study's original PNG
@@ -70,6 +75,11 @@ export default function rehypeImages({ manifest = readManifest() } = {}) {
             node.value = node.value.replace(IMG_TAG, (_tag, attributes, close) => `<img${decorate(attributes)}${close}>`);
           }
           if (/<video\b/i.test(node.value)) {
+            node.value = node.value.replace(/<video\b[^>]*>/gi, (tag) => {
+              const props = Object.fromEntries(["src", "poster", "width", "height", "preload"].map((key) => [key, attribute(tag, key)]));
+              if (/\sautoplay\b/i.test(tag) || !deferRecording(props)) return tag;
+              return tag.replace(/(\spreload=)(["']?)metadata\2/i, '$1"none"');
+            });
             node.value = node.value.replace(VIDEO_POSTER, (_match, prefix, quote, src) => `${prefix}${quote}${posterSource(src)}${quote}`);
           }
           continue;
@@ -77,6 +87,7 @@ export default function rehypeImages({ manifest = readManifest() } = {}) {
         if (node.type !== "element") continue;
         if (node.tagName === "video" && typeof node.properties.poster === "string") {
           node.properties.poster = posterSource(node.properties.poster);
+          if (deferRecording(node.properties)) node.properties.preload = "none";
         }
         if (node.tagName === "img") {
           seen += 1;
