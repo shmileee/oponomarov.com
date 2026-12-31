@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import RedirectNotice from "../../../components/RedirectNotice.astro";
 import SiteLayout from "../../../components/SiteLayout.astro";
 import { categoryRedirects, uniqueCategories } from "../../../lib/categories.mjs";
 import { formatDate, slugForPost, sortPosts } from "../../../lib/posts";
@@ -36,9 +37,7 @@ const href = `/blog/categories/${category}/`;
       <meta http-equiv="refresh" content={`0; url=${href}`} />
       <script is:inline define:vars={{ target: href }}>location.replace(target + location.search + location.hash);</script>
     </Fragment>
-    <main id="main-content" class="content-grid" tabindex="-1">
-      <div class="prose"><p>Moved to <a href={href}>{title}</a>.</p></div>
-    </main>
+    <RedirectNotice href={href} title={title} />
   </SiteLayout>
 ) : <SiteLayout activeApp="blog" canonicalOrigin="https://oponomarov.com" title={title} description={description} searchType="Topic">
   <main id="main-content" class="content-grid" tabindex="-1">

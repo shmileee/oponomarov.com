@@ -4,6 +4,7 @@ import ArticleShell from "../../../components/ArticleShell.astro";
 import AuthorFollow from "../../../components/AuthorFollow.astro";
 import PageToc from "../../../components/PageToc.astro";
 import RelatedReading from "../../../components/RelatedReading.astro";
+import RedirectNotice from "../../../components/RedirectNotice.astro";
 import SiteLayout from "../../../components/SiteLayout.astro";
 import { inlineContexts, plainText, renderInline } from "../../../lib/inline-markdown";
 import { topicTag } from "../../../lib/topic-labels";
@@ -45,9 +46,7 @@ const href = `/blog/posts/${slugForPost(post)}/`;
       <meta http-equiv="refresh" content={`0; url=${href}`} />
       <script is:inline define:vars={{ target: href }}>location.replace(target + location.search + location.hash);</script>
     </Fragment>
-    <main id="main-content" class="content-grid" tabindex="-1">
-      <div class="prose"><p>Moved to <a href={href}>{post.data.title}</a>.</p></div>
-    </main>
+    <RedirectNotice href={href} title={post.data.title} />
   </SiteLayout>
 ) : <SiteLayout
   activeApp="blog"
@@ -77,8 +76,8 @@ const href = `/blog/posts/${slugForPost(post)}/`;
     <PageToc slot="toc" headings={headings} />
     {href === openCodeNote && (
       <p data-pagefind-ignore>
-        The OpenCode setup is now archived. See the <a href={openCodeManual}>original configuration guide</a>
-        or the <a href="/dotfiles/">current workstation setup</a>.
+        The OpenCode setup is now archived.
+        See the <a href={openCodeManual}>original configuration guide</a> or the <a href="/dotfiles/">current workstation setup</a>.
       </p>
     )}
     <Content />

@@ -74,14 +74,26 @@ function fixture() {
     zoomResults: results.map((r) => ({ route: r.route, viewport: r.viewport, colorScheme: r.colorScheme, viewportWidth: r.viewportWidth, bodyFontSize: '32px', pageOverflows: false })),
     measureResults: routes.flatMap((route) => ['light', 'dark'].map((colorScheme) => ({ route, colorScheme, viewport: 'ultrawide-2560', viewportWidth: 2560, mainContainers: [{ sel: 'main', width: 1140 }], proseContainers: [{ sel: '.prose', width: 704 }] }))),
     interactions: {
+      contents: routes.flatMap((route) => ['light', 'dark'].map((colorScheme) => ({
+        route, colorScheme, viewport: 'laptop-1440', visits: route === '/' ? [] :
+          [{ href: '#second', hash: '#second', current: ['#second'], visible: true, focused: true }],
+      }))),
       skipLinks: routes.flatMap((route) => ['light', 'dark'].map((colorScheme) => ({ route, colorScheme, matchesSkipLink: true, insideViewport: true }))),
       readerDialogs: ['light', 'dark'].map((colorScheme) => ({ route: '/', colorScheme, open: true, proseLength: 500, preBackgrounds: ['rgb(24, 24, 24)'] })),
     },
   };
 }
 
-test('complete valid evidence passes all 26 scenarios', () => {
-  assert.deepEqual(evaluateContract(fixture()).map((s) => s.failures.length), Array(26).fill(0));
+test('complete valid evidence passes all 27 scenarios', () => {
+  assert.deepEqual(evaluateContract(fixture()).map((s) => s.failures.length), Array(27).fill(0));
+});
+
+test('S26 rejects a previous section still highlighted after a jump, and missing evidence', () => {
+  const raw = fixture();
+  raw.interactions.contents.find((r) => r.visits.length).visits[0].current = ['#first'];
+  assert.equal(evaluateContract(raw)[26].failures[0].field, '#second');
+  delete raw.interactions.contents;
+  assert.ok(evaluateContract(raw)[26].failures.length);
 });
 
 

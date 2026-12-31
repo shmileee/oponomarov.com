@@ -794,8 +794,35 @@ function captureErrors(page, errors, identity) {
   page.on('pageerror', (error) => errors.push({ ...identity, text: `pageerror: ${error}` }));
 }
 
+// Exercise the actual links after crossing the disclosure/rail breakpoint.
+// The scroll handler and the heading focus can settle on different frames.
+async function checkContents(page) {
+  const links = await page.locator('[data-toc-link]').all();
+  if (!links.length) return [];
+  // Scrolling triggers lazy comments. Keep this local navigation test offline.
+  await page.route('https://giscus.app/client.js', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await settle(page);
+  const visits = [];
+  for (const link of links) {
+    await link.click();
+    await settle(page);
+    visits.push(await link.evaluate((a) => {
+      const target = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      const top = target?.getBoundingClientRect().top;
+      const header = document.querySelector('[data-site-header]')?.getBoundingClientRect().bottom ?? 0;
+      return {
+        href: a.hash, hash: location.hash, focused: document.activeElement === target,
+        visible: top >= header && top < innerHeight,
+        current: [...document.querySelectorAll('[data-toc-link][aria-current="location"]')].map((el) => el.hash),
+      };
+    }));
+  }
+  return visits;
+}
+
 async function interactionPass(browser, base, routes, consoleErrors) {
-  const interactions = { skipLinks: [], readerDialogs: [] };
+  const interactions = { skipLinks: [], readerDialogs: [], contents: [] };
   for (const colorScheme of ['light', 'dark']) for (const route of routes) {
     const context = await browser.newContext({ viewport: { width: 375, height: 667 }, colorScheme, reducedMotion: 'reduce' });
     const page = await context.newPage();
@@ -834,6 +861,12 @@ async function interactionPass(browser, base, routes, consoleErrors) {
       interactions.skipLinks.push({ ...identity, ...skip });
     } catch (error) {
       interactions.skipLinks.push({ ...identity, error: String(error) });
+    }
+    const toc = { ...identity, viewport: 'laptop-1440' };
+    try {
+      interactions.contents.push({ ...toc, visits: await checkContents(page) });
+    } catch (error) {
+      interactions.contents.push({ ...toc, error: String(error) });
     }
     if (route === '/') {
       try {

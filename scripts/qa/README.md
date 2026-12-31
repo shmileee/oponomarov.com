@@ -122,7 +122,12 @@ Safari zooms the page into a smaller field when it is tapped, and the reader
 has to pinch back out. The Dotfiles shortcut search did this at 14px. A missing
 list is missing evidence; a page with no fields records an empty one.
 
-The checker prints all 26 PASS/FAIL lines with actual/expected evidence for each
+S26 (CONTENTS NAVIGATION) expands the viewport from phone to laptop and
+clicks each table-of-contents link in both themes. The heading must be visible
+below the sticky header and have focus. The URL fragment and the single
+highlighted link must both match the target.
+
+The checker prints all 27 PASS/FAIL lines with actual/expected evidence for each
 failure and exits 1 if any scenario fails. The report is informational, supports
 the old baseline schema, and exits normally even when contracts are red.
 Do not relax assertions to bless a regression. When an intentional design

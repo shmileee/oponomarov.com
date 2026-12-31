@@ -114,8 +114,12 @@ const count = `${entries.length} ${entries.length === 1 ? "section" : "sections"
       };
       const updateActive = () => {
         const headerBottom = document.querySelector("[data-site-header]")?.getBoundingClientRect().bottom ?? 0;
+        // Match the resting position of scrollIntoView, including the space
+        // below the header in base.css. A scroll can land on a fractional pixel.
+        const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart) || 0;
+        const readingLine = Math.max(headerBottom, padding) + 1;
         const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-        const active = atEnd ? targets.at(-1) : targets.findLast(({ heading }) => heading.getBoundingClientRect().top <= headerBottom) ?? targets[0];
+        const active = atEnd ? targets.at(-1) : targets.findLast(({ heading }) => heading.getBoundingClientRect().top <= readingLine) ?? targets[0];
         targets.forEach(({ link }) => {
           if (link === active?.link) link.setAttribute("aria-current", "location");
           else link.removeAttribute("aria-current");
@@ -124,14 +128,17 @@ const count = `${entries.length} ${entries.length === 1 ? "section" : "sections"
         revealed = active?.link;
       };
       let scheduled = false;
-      addEventListener("scroll", () => {
+      const requestUpdate = () => {
         if (scheduled) return;
         scheduled = true;
         requestAnimationFrame(() => {
           scheduled = false;
           if (!signal.aborted) updateActive();
         });
-      }, { passive: true, signal });
+      };
+      addEventListener("scroll", requestUpdate, { passive: true, signal });
+      addEventListener("resize", requestUpdate, { signal });
+      document.fonts.ready.then(() => { if (!signal.aborted) requestUpdate(); });
       updateActive();
     });
   };

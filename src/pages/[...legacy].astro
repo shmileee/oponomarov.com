@@ -1,4 +1,5 @@
 ---
+import RedirectNotice from "../components/RedirectNotice.astro";
 import SiteLayout from "../components/SiteLayout.astro";
 import { legacyRedirects } from "../lib/legacy-redirects.mjs";
 import { ogCards, ogSlug, type OgCard } from "../lib/og";
@@ -38,7 +39,5 @@ const { target, card } = Astro.props;
     <meta http-equiv="refresh" content={`0; url=${target}`} />
     <script is:inline define:vars={{ target }}>location.replace(target + location.search + location.hash);</script>
   </Fragment>
-  <main id="main-content" class="content-grid" tabindex="-1">
-    <div class="prose"><p>Moved to <a href={target}>{card.title}</a>.</p></div>
-  </main>
+  <RedirectNotice href={target} title={card.title} />
 </SiteLayout>

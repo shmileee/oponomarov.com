@@ -1,0 +1,13 @@
+---
+interface Props {
+  href: string;
+  title: string;
+}
+
+const { href, title } = Astro.props;
+const stop = /[.!?…]$/u.test(title.trimEnd()) ? "" : ".";
+---
+
+<main id="main-content" class="content-grid" tabindex="-1">
+  <div class="prose"><p>Moved to <a href={href}>{title}</a>{stop}</p></div>
+</main>

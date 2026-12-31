@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 import { categoryAliases, categoryRedirects, readPostCategories, uniqueCategories } from "../src/lib/categories.mjs";
 import { legacyRedirects } from "../src/lib/legacy-redirects.mjs";
+import { proseSpacingIssues } from "./qa/prose-spacing.mjs";
 
 /* Every expectation below is derived from the content roots, never typed in:
    a new case study, note, topic or manual changes the expected counts and
@@ -94,8 +95,10 @@ const pageFonts = fontUrls(join(dist, sharedSheet));
 for (const font of fontUrls(join(dist, "blog/feed.css"))) {
   if (!pageFonts.has(font)) throw new Error(`Feed loads a separate copy of ${font}`);
 }
+const spacingIssues = [];
 for (const htmlPath of htmlFiles) {
   const html = readFileSync(htmlPath, "utf8");
+  for (const issue of proseSpacingIssues(html)) spacingIssues.push(`${relative(dist, htmlPath)}: ${issue}`);
   if (html.includes('href="${escapeHtml(url)}"')) throw new Error(`Search exposes a template URL in ${relative(dist, htmlPath)}`);
   const documentMarkup = html.replace(/<script\b[\s\S]*?<\/script>/gi, "");
   if (!documentMarkup.includes('http-equiv="refresh"')) {
@@ -117,6 +120,7 @@ for (const htmlPath of htmlFiles) {
     if (!candidates.some(existsSync)) brokenLinks.push(`${relative(dist, htmlPath)} → ${normalize(raw)}`);
   }
 }
+if (spacingIssues.length) throw new Error(spacingIssues.join("\n"));
 
 if (brokenLinks.length > 0) throw new Error(`Broken internal references:\n${brokenLinks.join("\n")}`);
 
@@ -324,16 +328,8 @@ for (const variant of expectedAdmonitionKinds) {
 }
 if (admonitionHtml.includes('class="admonition ') || /(?:ℹ️|⚠️|💡)/u.test(admonitionHtml)) throw new Error("Legacy HTML or emoji callouts remain in built content");
 
-// A line break next to an inline Astro link can disappear during compilation.
-// Check the emitted prose, including the space after each closing anchor.
 const aboutHtml = readFileSync(join(dist, "about/index.html"), "utf8");
-const aboutArticle = aboutHtml.match(/<article\b[^>]*data-article-body[^>]*>([\s\S]*?)<\/article>/)?.[1];
-if (!aboutArticle) throw new Error("About page is missing its article body");
-for (const [, paragraph] of aboutArticle.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)) {
-  if (/[\p{L}\p{N}]<a\b|<\/a>[\p{L}\p{N}]/u.test(paragraph)) {
-    throw new Error("Missing space next to an About page link in " + paragraph.replace(/<[^>]*>/g, ""));
-  }
-}
+if (!/<article\b[^>]*data-article-body[^>]*>[\s\S]+?<\/article>/.test(aboutHtml)) throw new Error("About page is missing its article body");
 
 for (const [section, html] of [
   ["portfolio", portfolioHomeHtml],

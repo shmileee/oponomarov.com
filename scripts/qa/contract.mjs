@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** S0–S20 are contracts, not baseline snapshots. Missing evidence is never green. */
+/** Every scenario checks a design rule and requires recorded evidence. */
 // allow: SIZE_OK — The scenario matrix shares run-wide evidence and failure reporting; keep S0–S15 intact for the additive RED proof.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -12,7 +12,7 @@ const NAMES = [
   'CONTRAST', 'WIDE TRACKS',
   'SECTION HEADINGS', 'COMMENTS HEADING', 'TABLE HEADERS', 'KEYCAPS', 'PROSE PARAGRAPHS',
   'GUTTER PARITY', 'INLINE CODE REFLOW', 'BLOCK EDGES', 'LAYOUT SHIFT',
-  'FIELD TEXT',
+  'FIELD TEXT', 'CONTENTS NAVIGATION',
 ];
 const THEMES = ['light', 'dark'];
 const key = (r) => JSON.stringify([r.route, r.viewport, r.colorScheme]);
@@ -434,6 +434,25 @@ export function evaluateContract(raw) {
     if (!Array.isArray(r.textFields)) { fail(25, r, 'text field probe', r.textFields, 'a list of text fields'); continue; }
     for (const field of r.textFields) {
       if (!(field.fontSize >= 16)) fail(25, r, `${field.sel} font-size`, field.fontSize, '>= 16px (iOS Safari zooms into a smaller field)');
+    }
+  }
+  const contents = raw.interactions?.contents ?? [];
+  for (const colorScheme of THEMES) {
+    if (!contents.some((row) => row.colorScheme === colorScheme && row.visits?.length)) {
+      fail(26, { colorScheme }, 'contents links', 'none', 'exercised at least one table of contents');
+    }
+    for (const route of routes) {
+      const row = contents.find((r) => r.route === route && r.colorScheme === colorScheme);
+      if (!Array.isArray(row?.visits)) {
+        fail(26, row ?? { route, colorScheme }, 'contents probe', row?.error, 'recorded visits or an empty list');
+        continue;
+      }
+      for (const visit of row.visits) {
+        if (!visit.visible || !visit.focused || visit.hash !== visit.href ||
+          visit.current?.length !== 1 || visit.current[0] !== visit.href) {
+          fail(26, row, visit.href, visit, 'visible focused target and exactly its link highlighted');
+        }
+      }
     }
   }
   return scenarios;

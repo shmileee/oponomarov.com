@@ -4,6 +4,7 @@ import ArticleShell from "../../components/ArticleShell.astro";
 import AuthorFollow from "../../components/AuthorFollow.astro";
 import PageToc from "../../components/PageToc.astro";
 import RelatedReading from "../../components/RelatedReading.astro";
+import RedirectNotice from "../../components/RedirectNotice.astro";
 import SiteLayout from "../../components/SiteLayout.astro";
 import { adjacentCaseStudies, formatCaseNumber, loadCaseStudies, type CaseStudy } from "../../lib/case-studies";
 import { topicTag } from "../../lib/topic-labels";
@@ -51,9 +52,7 @@ const description = plainText(data.description ?? data.summary);
       <meta http-equiv="refresh" content={`0; url=${study.href}`} />
       <script is:inline define:vars={{ target: study.href }}>location.replace(target + location.search + location.hash);</script>
     </Fragment>
-    <main id="main-content" class="content-grid" tabindex="-1">
-      <div class="prose"><p>Moved to <a href={study.href}>{data.title}</a>.</p></div>
-    </main>
+    <RedirectNotice href={study.href} title={data.title} />
   </SiteLayout>
 ) : <SiteLayout
   activeApp="portfolio"
