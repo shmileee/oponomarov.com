@@ -71,6 +71,8 @@ const apps = [
 </header>
 
 <script>
+  import { initGlobalSearch } from "../scripts/global-search.js";
+
   /* Bundled once per site load. Every navigation (a full load, or the client
      router swapping the document) re-runs initShell against the fresh DOM and
      the previous run's listeners are dropped through an AbortController, so
@@ -108,6 +110,7 @@ const apps = [
   };
 
   const initShell = () => {
+    initGlobalSearch();
     controller?.abort();
     controller = new AbortController();
     const { signal } = controller;
@@ -160,6 +163,14 @@ const apps = [
       update();
     }
   };
+
+  // This module loads once. Resolve the current trigger after Astro swaps pages.
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      document.querySelector<HTMLButtonElement>("[data-global-search-open]")?.click();
+    }
+  });
 
   initShell();
   document.addEventListener("astro:page-load", initShell);

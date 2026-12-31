@@ -3,6 +3,8 @@ import siteStyles from "../styles/index.css?url";
 import { ClientRouter } from "astro:transitions";
 import interDisplay from "../assets/fonts/inter-display-latin.woff2?url";
 import publicSans from "../assets/fonts/public-sans-latin.woff2?url";
+import monoRegular from "../assets/fonts/ibm-plex-mono-latin-400.woff2?url";
+import monoMedium from "../assets/fonts/ibm-plex-mono-latin-500.woff2?url";
 import BackToTop from "./BackToTop.astro";
 import ContentInteractions from "./ContentInteractions.astro";
 import SiteFavicons from "./SiteFavicons.astro";
@@ -96,10 +98,10 @@ const themeColor = document.querySelector('meta[name="theme-color"]');
 if (themeColor) themeColor.content = themeColor.dataset[document.documentElement.dataset.theme === "light" ? "themeColorLight" : "themeColorDark"];
     </script>
     {/* Start the shared stylesheet before font requests and the router.
-        Only preload the body and heading faces. CSS requests mono weights
-        as needed, with metric-matched fallbacks in base.css. */}
+        The first screen also uses mono labels. Start those two weights
+        here instead of waiting for the browser to finish parsing CSS. */}
     <link rel="stylesheet" href={siteStyles} fetchpriority="high" />
-    {[publicSans, interDisplay].map((href) => (
+    {[publicSans, interDisplay, monoRegular, monoMedium].map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
     ))}
     {/* Client-side navigation between the three sections: the router swaps the
