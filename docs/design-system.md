@@ -1076,7 +1076,7 @@ colour is allowed (satori cannot read custom properties).
 satori needs TrueType data, so `src/assets/og/` holds static instances of the
 site faces (Inter Display 600 and 700, Public Sans 400, Plex Mono 500),
 generated once from the variable WOFF2 files: the Inter Display pair from
-`public/assets/fonts/inter-display-latin.woff2` with fontTools,
+`src/assets/fonts/inter-display-latin.woff2` with fontTools,
 `instancer.instantiateVariableFont(font, {"wght": 700})`. The layout imports only
 `src/lib/og-path.ts`, so a page's `og:image` is derived from its canonical
 path and a redirect page borrows its target's card. `verify-build` requires

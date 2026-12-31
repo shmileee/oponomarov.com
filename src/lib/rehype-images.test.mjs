@@ -47,3 +47,32 @@ test("an authored figure in raw HTML is rewritten the same way", () => {
   assert.match(tree.children[0].value, /width="1654" height="676" decoding="async" srcset=/, "written dimensions are kept, renditions still added");
   assert.doesNotMatch(tree.children[0].value, /loading=/, "the first image stays eager");
 });
+
+test("case-study video posters use the full-width rendition without changing the original image", () => {
+  const png = "/case-studies/example/demo-poster.png";
+  const webp = "/case-studies/example/demo-poster.880.webp";
+  const variants = [{ width: 640, src: "/case-studies/example/demo-poster.640.webp" }, { width: 880, src: webp }];
+  const poster = { width: 880, height: 588, variants };
+  const video = raw(`<figure><video src="/case-studies/example/demo.mp4" poster="${png}" controls preload="none"></video></figure>`);
+  const parsed = element("video", [], { poster: png });
+  const image = element("img", [], { src: png });
+
+  rehypeImages({ manifest: { [png]: poster } })(root(video, parsed, image));
+
+  assert.equal(video.value, `<figure><video src="/case-studies/example/demo.mp4" poster="${webp}" controls preload="none"></video></figure>`);
+  assert.equal(parsed.properties.poster, webp);
+  assert.equal(image.properties.src, png);
+  assert.equal(image.properties.loading, undefined, "a poster does not count as the first image");
+});
+
+test("other posters and case-study posters without a full-width rendition keep their original URL", () => {
+  const png = "/case-studies/example/demo-poster.png";
+  const poster = { width: 880, height: 588, variants: [{ width: 640, src: "/case-studies/example/demo-poster.640.webp" }] };
+  const urls = [png, "/case-studies/example/missing.png", "https://example.org/demo.png", "/blog-static/shot.png"];
+  const markup = urls.map((url) => `<video poster='${url}'></video>`).join("");
+  const videos = raw(markup);
+
+  rehypeImages({ manifest: { ...manifest, [png]: poster } })(root(videos));
+
+  assert.equal(videos.value, markup);
+});

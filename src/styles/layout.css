@@ -172,10 +172,18 @@
     grid-column: wide;
   }
 
-  /* Empty mount points (e.g. the context-help slot before it is used)     */
-  /* must not spend a row gap.                                            */
+  /* Unused mount points must not spend a row gap. */
   .article > :empty {
     display: none;
+  }
+
+  /* Reserve the Quick context row before ContentInteractions moves the
+     trigger here. At 40rem and up it floats outside the grid. */
+  @media (width < 40rem) and (scripting: enabled) {
+    .article:has([data-context-open]) > [data-context-help-mount]:empty {
+      display: flex;
+      min-block-size: var(--tap-size);
+    }
   }
 
   /* The body is a nested grid spanning `full` (the opt-in the markup

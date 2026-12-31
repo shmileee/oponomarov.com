@@ -16,7 +16,7 @@
     font-style: normal;
     font-weight: 500 800;
     font-display: swap;
-    src: url("/assets/fonts/inter-display-latin.woff2") format("woff2");
+    src: url("../assets/fonts/inter-display-latin.woff2") format("woff2");
   }
 
   @font-face {
@@ -24,7 +24,7 @@
     font-style: normal;
     font-weight: 400 700;
     font-display: swap;
-    src: url("/assets/fonts/public-sans-latin.woff2") format("woff2");
+    src: url("../assets/fonts/public-sans-latin.woff2") format("woff2");
   }
 
   @font-face {
@@ -32,7 +32,7 @@
     font-style: italic;
     font-weight: 400 600;
     font-display: swap;
-    src: url("/assets/fonts/public-sans-latin-italic.woff2") format("woff2");
+    src: url("../assets/fonts/public-sans-latin-italic.woff2") format("woff2");
   }
 
   @font-face {
@@ -40,7 +40,7 @@
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url("/assets/fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
+    src: url("../assets/fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
   }
 
   @font-face {
@@ -48,7 +48,7 @@
     font-style: normal;
     font-weight: 500;
     font-display: swap;
-    src: url("/assets/fonts/ibm-plex-mono-latin-500.woff2") format("woff2");
+    src: url("../assets/fonts/ibm-plex-mono-latin-500.woff2") format("woff2");
   }
 
   @font-face {
@@ -56,7 +56,7 @@
     font-style: normal;
     font-weight: 600;
     font-display: swap;
-    src: url("/assets/fonts/ibm-plex-mono-latin-600.woff2") format("woff2");
+    src: url("../assets/fonts/ibm-plex-mono-latin-600.woff2") format("woff2");
   }
 
   /* ------------------------------------------------------------------ */
@@ -64,7 +64,7 @@
   /* a local face scaled and re-metricked to the same frequency-weighted  */
   /* a–z advance, ascent and descent, so the swap changes glyph shapes,   */
   /* not line breaks or page height (the first paint used to reflow every */
-  /* code-heavy page). Numbers from public/assets/fonts via fontTools:    */
+  /* code-heavy page). Numbers from src/assets/fonts via fontTools:       */
   /* size-adjust is the webfont's weighted advance over the fallback's;   */
   /* the vertical overrides are the webfont's metrics divided by it.      */
   /* Arial and Courier New ship on macOS and Windows; the Liberation faces */

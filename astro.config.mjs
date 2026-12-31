@@ -1,3 +1,4 @@
+import { copyFile, mkdir, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import { unified } from "@astrojs/markdown-remark";
@@ -15,6 +16,24 @@ import rehypeTokenLinks from "./src/lib/rehype-token-links.mjs";
 /* The copy button's confirmation is a toolbar label (prose.css draws it as
    the control's own accent box beside a check), not an exclamation. */
 pluginFramesTexts.overrideTexts("en", { copyButtonTooltip: "Copy code", copyButtonCopied: "Copied" });
+
+/* Cached HTML, stylesheets and feeds can still request the original URLs.
+   The site itself imports these fonts through Vite for content hashing. */
+const legacyFontUrls = {
+  name: "legacy-font-urls",
+  hooks: {
+    async "astro:build:done"({ dir }) {
+      const source = new URL("./src/assets/fonts/", import.meta.url);
+      const target = new URL("assets/fonts/", dir);
+      await mkdir(target, { recursive: true });
+      for (const file of await readdir(source, { withFileTypes: true })) {
+        if (file.isFile() && file.name.endsWith(".woff2")) {
+          await copyFile(new URL(file.name, source), new URL(file.name, target));
+        }
+      }
+    },
+  },
+};
 
 export default defineConfig({
   site: "https://oponomarov.com",
@@ -38,7 +57,7 @@ export default defineConfig({
       rehypePlugins: [rehypeTableScroll, rehypeImages, rehypeInlineCode, rehypeTokenLinks, rehypeTaskLists, rehypeHeroCursor, rehypeHeadingAnchors],
     }),
   },
-  integrations: [expressiveCode({
+  integrations: [legacyFontUrls, expressiveCode({
     themes: ["github-dark", "github-light"],
     customizeTheme: (t) => { t.name = t.type; },
     useDarkModeMediaQuery: false,

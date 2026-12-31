@@ -8,21 +8,21 @@
   font-family: "Inter Display";
   font-weight: 500 800;
   font-display: swap;
-  src: url("/assets/fonts/inter-display-latin.woff2") format("woff2");
+  src: url("./fonts/inter-display-latin.woff2") format("woff2");
 }
 
 @font-face {
   font-family: "Public Sans";
   font-weight: 400 700;
   font-display: swap;
-  src: url("/assets/fonts/public-sans-latin.woff2") format("woff2");
+  src: url("./fonts/public-sans-latin.woff2") format("woff2");
 }
 
 @font-face {
   font-family: "IBM Plex Mono";
   font-weight: 400;
   font-display: swap;
-  src: url("/assets/fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
+  src: url("./fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
 }
 
 * {

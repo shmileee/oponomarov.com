@@ -1,6 +1,8 @@
 ---
-import "../styles/index.css";
+import siteStyles from "../styles/index.css?url";
 import { ClientRouter } from "astro:transitions";
+import interDisplay from "../assets/fonts/inter-display-latin.woff2?url";
+import publicSans from "../assets/fonts/public-sans-latin.woff2?url";
 import BackToTop from "./BackToTop.astro";
 import ContentInteractions from "./ContentInteractions.astro";
 import SiteFavicons from "./SiteFavicons.astro";
@@ -86,13 +88,6 @@ const jsonLd = indexable && activeApp
     <meta name="color-scheme" content="light dark" />
     {/* Before the theme script below, which sets this block's theme-color. */}
     <SiteFavicons />
-    {/* Client-side navigation between the three sections: the router swaps the
-        document in place with a soft cross-fade, so moving from a hub into an
-        article no longer reloads the chrome. Every script that binds to the
-        page re-initialises on astro:page-load and lets go on
-        astro:before-swap; the theme attribute is restored on astro:after-swap
-        (SiteHeader), because the swap replaces the root element's attributes. */}
-    <ClientRouter />
     <script is:inline>
 const saved = localStorage.getItem("om-theme");
 const preferred = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
@@ -100,6 +95,20 @@ document.documentElement.dataset.theme = saved || preferred;
 const themeColor = document.querySelector('meta[name="theme-color"]');
 if (themeColor) themeColor.content = themeColor.dataset[document.documentElement.dataset.theme === "light" ? "themeColorLight" : "themeColorDark"];
     </script>
+    {/* Start the shared stylesheet before font requests and the router.
+        Only preload the body and heading faces. CSS requests mono weights
+        as needed, with metric-matched fallbacks in base.css. */}
+    <link rel="stylesheet" href={siteStyles} fetchpriority="high" />
+    {[publicSans, interDisplay].map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
+    ))}
+    {/* Client-side navigation between the three sections: the router swaps the
+        document in place with a soft cross-fade, so moving from a hub into an
+        article no longer reloads the chrome. Every script that binds to the
+        page re-initialises on astro:page-load and lets go on
+        astro:before-swap; the theme attribute is restored on astro:after-swap
+        (SiteHeader), because the swap replaces the root element's attributes. */}
+    <ClientRouter />
     <title>{documentTitle}</title>
     <meta name="description" content={description} data-pagefind-meta="description[content]" />
     <meta content={searchProduct} data-pagefind-meta="product[content]" data-pagefind-filter="product[content]" />
@@ -108,14 +117,6 @@ if (themeColor) themeColor.content = themeColor.dataset[document.documentElement
         happens to find (a case-study h1 can carry a code capsule). */}
     <meta content={plainTitle} data-pagefind-meta="title[content]" />
     <meta name="robots" content={robots} />
-    {/* The three faces on every first screen: body, display, and the mono the
-        header brand, the navigation and every code capsule are set in (10KB
-        a weight). base.css declares metric-matched local fallbacks, so the
-        swap when these land moves no line. */}
-    <link rel="preload" href="/assets/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
-    <link rel="preload" href="/assets/fonts/inter-display-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
-    <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
-    <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-500.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     {namesCanonical && <link rel="canonical" href={canonical} />}
     {indexable && <link rel="alternate" type="application/rss+xml" title={sectionNames.blog} href="/blog/feed.xml" />}
     {/* The same page as plain Markdown, for agents and assistants that

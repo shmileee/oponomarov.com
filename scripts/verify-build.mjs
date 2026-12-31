@@ -42,6 +42,7 @@ const required = [
   "dist/pagefind/pagefind.js",
   "dist/contact/index.html",
   "dist/blog/index.html",
+  "dist/blog/feed.css",
   "dist/blog/feed.xml",
   "dist/dotfiles/index.html",
   "dist/llms.txt",
@@ -68,10 +69,41 @@ const unsafeOutput = outputFiles.map((file) => relative(dist, file)).filter((fil
 );
 if (unsafeOutput.length) throw new Error(`Potential private files in the public build: ${unsafeOutput.join(", ")}`);
 const htmlFiles = outputFiles.filter((path) => path.endsWith(".html"));
+// Cloudflare gives only versioned assets a long browser lifetime. Ensure
+// the shared stylesheet and feed reference the same set of real files.
+// Vite appends eight characters. Expressive Code uses five.
+const versionedAsset = /^\/_astro\/(?:[^/]+\.[\w-]{8}\.(?:css|js|woff2)|ec\.[\w-]{5}\.(?:css|js))$/;
+for (const name of readdirSync(join(dist, "_astro"))) {
+  if (/\.(?:css|js|woff2)$/.test(name) && !versionedAsset.test(`/_astro/${name}`)) {
+    throw new Error(`Unversioned file in the long-lived cache directory: ${name}`);
+  }
+}
+const fontUrls = (file) => {
+  const css = readFileSync(file, "utf8");
+  const urls = [...css.matchAll(/url\(\s*["']?([^)"']+\.woff2)["']?\s*\)/g)].map((match) => match[1]);
+  if (!urls.length || urls.some((url) => !versionedAsset.test(url) || !existsSync(join(dist, url)))) {
+    throw new Error(`Missing or unversioned font in ${relative(dist, file)}`);
+  }
+  return new Set(urls);
+};
+const homepage = readFileSync(join(dist, "index.html"), "utf8");
+const sharedSheet = homepage.match(/<link rel="stylesheet" href="(\/_astro\/[^"]+\.css)" fetchpriority="high"/)?.[1];
+if (!sharedSheet) throw new Error("Missing high-priority shared stylesheet");
+const pageFonts = fontUrls(join(dist, sharedSheet));
+for (const font of fontUrls(join(dist, "blog/feed.css"))) {
+  if (!pageFonts.has(font)) throw new Error(`Feed loads a separate copy of ${font}`);
+}
 for (const htmlPath of htmlFiles) {
   const html = readFileSync(htmlPath, "utf8");
   if (html.includes('href="${escapeHtml(url)}"')) throw new Error(`Search exposes a template URL in ${relative(dist, htmlPath)}`);
   const documentMarkup = html.replace(/<script\b[\s\S]*?<\/script>/gi, "");
+  if (!documentMarkup.includes('http-equiv="refresh"')) {
+    const preloads = [...documentMarkup.matchAll(/<link rel="preload" href="([^"]+)" as="font"[^>]*>/g)];
+    const sheetAt = documentMarkup.indexOf(`rel="stylesheet" href="${sharedSheet}"`);
+    if (sheetAt < 0 || !preloads.length || preloads.some((match) =>
+      !pageFonts.has(match[1]) || !match[0].includes('crossorigin="anonymous"') || match.index < sheetAt
+    )) throw new Error(`Check stylesheet priority and font preloads in ${relative(dist, htmlPath)}`);
+  }
   /* A video's poster is an asset reference like any other: a missing one
      leaves the frame blank until play, which is why it is checked here. */
   for (const match of documentMarkup.matchAll(/(?:href|src|poster)="([^"]+)"/g)) {

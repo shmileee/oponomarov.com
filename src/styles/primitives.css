@@ -841,8 +841,7 @@
   /* On narrow screens ContentInteractions parks the trigger in the article
      shell's mount slot instead of the viewport corner. There it is an inline
      pill with a visible label, set to the end of the line as the published
-     phone layout did. The empty mount stays hidden (layout.css) so it never
-     spends a row gap; this later layer must not undo that. */
+     phone layout did. The empty mount's space is handled by layout.css. */
   [data-context-help-mount]:not(:empty) {
     display: flex;
     justify-content: flex-end;

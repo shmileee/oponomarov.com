@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
  * an element tree whose text is text, not raw HTML.
  */
 const IMG_TAG = /<img\b([^>]*?)(\s*\/?)>/gi;
+const VIDEO_POSTER = /(<video\b[^>]*?\sposter\s*=\s*)(["'])([^"']+)\2/gi;
 const MANIFEST_PATH = fileURLToPath(new URL("./generated/image-manifest.json", import.meta.url));
 
 /* The widths an article image is drawn at, from layout.css: an article keeps
@@ -37,6 +38,13 @@ const attribute = (attributes, name) => new RegExp(`\\s${name}=("[^"]*"|'[^']*'|
 
 export default function rehypeImages({ manifest = readManifest() } = {}) {
   const srcset = (entry) => entry.variants.map((variant) => `${variant.src} ${variant.width}w`).join(", ");
+  /* A video poster has no srcset. Keep the case study's original PNG
+     unless the build generated a WebP at its full width. */
+  const posterSource = (src) => {
+    if (!src.startsWith("/case-studies/") || !src.endsWith(".png")) return src;
+    const entry = manifest[src];
+    return entry?.variants.find((variant) => variant.width === entry.width)?.src ?? src;
+  };
   /** @param {import("hast").Root} tree */
   return (tree) => {
     let seen = 0;
@@ -57,11 +65,19 @@ export default function rehypeImages({ manifest = readManifest() } = {}) {
     /** @param {import("hast").Parents} parent */
     const walk = (parent) => {
       for (const node of parent.children) {
-        if (node.type === "raw" && /<img\b/i.test(node.value)) {
-          node.value = node.value.replace(IMG_TAG, (tag, attributes, close) => `<img${decorate(attributes)}${close}>`);
+        if (node.type === "raw") {
+          if (/<img\b/i.test(node.value)) {
+            node.value = node.value.replace(IMG_TAG, (_tag, attributes, close) => `<img${decorate(attributes)}${close}>`);
+          }
+          if (/<video\b/i.test(node.value)) {
+            node.value = node.value.replace(VIDEO_POSTER, (_match, prefix, quote, src) => `${prefix}${quote}${posterSource(src)}${quote}`);
+          }
           continue;
         }
         if (node.type !== "element") continue;
+        if (node.tagName === "video" && typeof node.properties.poster === "string") {
+          node.properties.poster = posterSource(node.properties.poster);
+        }
         if (node.tagName === "img") {
           seen += 1;
           node.properties.decoding ??= "async";

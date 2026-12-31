@@ -298,11 +298,19 @@ for (const page of pages) {
   const syntaxCss = built.filter((path) => /\/_astro\/ec\.[^/]+\.css$/.test(path));
   const scripts = built.filter((path) => extname(path) === ".js" && !path.includes(`${join(dist, "pagefind")}/`));
   const fonts = built.filter((path) => extname(path) === ".woff2");
+  /* Only the legacy aliases that exactly match a bundled font are free.
+     An unrelated font or a stale copy still counts against the budget. */
+  const bundledFonts = fonts.filter((path) => dirname(path) === join(dist, "_astro")).map((path) => readFileSync(path));
+  const budgetFonts = fonts.filter((path) => {
+    if (dirname(path) !== join(dist, "assets/fonts")) return true;
+    const data = readFileSync(path);
+    return !bundledFonts.some((font) => font.equals(data));
+  });
   const budgets = [
     ["author stylesheets", authorCss, 128_000],
     ["syntax-theme stylesheet", syntaxCss, 24_000],
     ["scripts (own and Astro chunks)", scripts, 64_000],
-    ["web fonts", fonts, 200_000],
+    ["web fonts", budgetFonts, 200_000],
   ];
   for (const [label, paths, budget] of budgets) {
     if (!paths.length) throw new Error(`V15 found no ${label} to weigh.`);
