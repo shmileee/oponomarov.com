@@ -10,7 +10,7 @@ import { plainText } from "./inline-markdown";
 import { ogSlug } from "./og-path";
 import { fitText } from "./og-text.mjs";
 import { formatDate, slugForPost, sortPosts } from "./posts";
-import { categoryDescription, ownerName, pageDescriptions, sectionNames, siteHost, type SiteSection } from "./site-metadata";
+import { aboutTitle, categoryDescription, ownerName, pageDescriptions, sectionNames, siteHost, type SiteSection } from "./site-metadata";
 import { topicLabel } from "./topic-labels";
 
 /**
@@ -50,6 +50,7 @@ export function ogCards(): Promise<Map<string, OgCard>> {
     };
 
     add("/", { section: "portfolio", title: ownerName, description: pageDescriptions.home });
+    add("/about/", { section: "portfolio", title: aboutTitle, description: pageDescriptions.about });
     add("/contact/", { section: "contact", title: "Let’s talk.", description: pageDescriptions.contact });
     add("/blog/", { section: "blog", title: "Engineering notes", description: pageDescriptions.blog });
 

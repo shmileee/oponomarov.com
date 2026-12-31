@@ -37,6 +37,7 @@ ${list("dotfiles")}
 
 ## Optional
 
+- [About ${ownerName}](${siteOrigin}/about/)
 - [Contact](${siteOrigin}/contact/): ${pageDescriptions.contact}
 - [CV](https://cv.oponomarov.com/): ${ownerName}'s CV.
 - [RSS feed](${siteOrigin}/blog/feed.xml): new engineering notes.

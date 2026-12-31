@@ -121,10 +121,15 @@ for (const file of readdirSync(dist, { recursive: true }).filter((name) => name.
   const person = node("Person");
   const site = node("WebSite");
   equal(person["@id"], origin + "/#person", `${path}: author identity`);
+  equal(person.url, origin + "/about/", `${path}: author profile`);
   equal(site["@id"], origin + "/#website", `${path}: site identity`);
   equal(site.author?.["@id"], person["@id"], `${path}: site author`);
   const page = once(graph.filter((n) => n.isPartOf?.["@id"] === site["@id"]), `${path} page linked to WebSite`);
   equal(page.url, url, `${path}: JSON-LD URL`);
+  if (path === "/about/") {
+    equal(page["@type"], "AboutPage", "Author biography type");
+    equal(page.mainEntity?.["@id"], person["@id"], "Author biography identity");
+  }
   equal(page.description, description, `${path}: JSON-LD description`);
   equal(page.headline ?? page.name, meta("og:title"), `${path}: JSON-LD title`);
   equal(page.image, meta("og:image"), `${path}: JSON-LD image`);

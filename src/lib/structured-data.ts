@@ -37,6 +37,7 @@ export function structuredData(input: StructuredDataInput): Record<string, unkno
   const { section, canonical, title, description, image, isSectionRoot } = input;
   const url = canonical.href;
   const isHome = canonical.pathname === "/";
+  const isAbout = canonical.pathname === "/about/";
   /* A Dotfiles manual is an article in all but the prop: the layout keeps
      `article` for the pages that carry a date and an author line. */
   const isArticle = input.article || (section === "dotfiles" && !isSectionRoot);
@@ -45,7 +46,7 @@ export function structuredData(input: StructuredDataInput): Record<string, unkno
     "@type": "Person",
     "@id": personId,
     name: ownerName,
-    url: `${siteOrigin}/`,
+    url: `${siteOrigin}/about/`,
     jobTitle: ownerRole,
     email: `mailto:${ownerEmail}`,
     /* The Polish spelling: this is never rendered, so the mono face's Latin
@@ -85,7 +86,7 @@ export function structuredData(input: StructuredDataInput): Record<string, unkno
     : {
         /* The homepage is the owner's profile; Google reads ProfilePage
            with a Person as its main entity as "this page is about them". */
-        "@type": isHome ? "ProfilePage" : section === "contact" ? "ContactPage" : "CollectionPage",
+        "@type": isHome ? "ProfilePage" : isAbout ? "AboutPage" : section === "contact" ? "ContactPage" : "CollectionPage",
         "@id": `${url}#webpage`,
         url,
         name: title,
@@ -93,7 +94,7 @@ export function structuredData(input: StructuredDataInput): Record<string, unkno
         image: image.href,
         inLanguage: "en",
         isPartOf: { "@id": websiteId },
-        ...((isHome || section === "contact") && { mainEntity: { "@id": personId } }),
+        ...((isHome || isAbout || section === "contact") && { mainEntity: { "@id": personId } }),
       };
 
   /* The HTML and Markdown are two representations of the same work. */

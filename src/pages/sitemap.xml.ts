@@ -28,6 +28,7 @@ export const GET: APIRoute = async () => {
     ...posts.map((post): [string, string] => [`/blog/posts/${slugForPost(post)}/`, day(postModifiedTime(post) ?? post.data.date)]),
     ...categorySlugs.map((category): [string, string | undefined] => [`/blog/categories/${category}/`, newest(posts.filter((post) => post.data.categories.includes(category)))]),
     ...docs.map((page): [string] => [page.href]),
+    ["/about/"],
     ["/contact/"],
   ];
   const entry = ([path, lastmod]: [string, string?]) => `  <url><loc>https://oponomarov.com${path}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`;

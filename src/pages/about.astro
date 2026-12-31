@@ -1,0 +1,56 @@
+---
+import ArticleShell from "../components/ArticleShell.astro";
+import SiteLayout from "../components/SiteLayout.astro";
+import { aboutTitle, ownerName, pageDescriptions } from "../lib/site-metadata";
+---
+
+<SiteLayout activeApp="portfolio" title={aboutTitle} description={pageDescriptions.about} searchType="About">
+  <ArticleShell
+    eyebrow="About"
+    title={ownerName}
+    description="I’m a senior platform and site reliability engineer based in Wrocław, Poland. I’ve worked on infrastructure for a decade. For four of those years, I ran the platform for a few hundred engineers at an industrial IoT company."
+  >
+    <h2 id="platform-engineering">What changes when a team can see the plan?</h2>
+    <p>
+      In my first six weeks at that company, I upgraded Kubernetes four times. Back then, engineers
+      applied infrastructure changes by hand. A reviewer could read a pull request and still have
+      to guess what would change in a running cluster.
+    </p>
+    <p>
+      I introduced Atlantis for Terraform plans and built a bot that
+      <a href="/case-studies/making-infrastructure-changes-boring/">shows the Kubernetes changes in the pull request</a>
+      using manifests rendered by Argo CD. Once reviewers had those previews, we could start
+      deploying to Kubernetes on merge.
+    </p>
+    <p>
+      That same review process let teams take on work that used to require several administrators.
+      I built a way to <a href="/case-studies/team-setup-as-one-pull-request/">set up a team with one pull request</a>.
+      One file describes who belongs to the team, who’s on call and where alerts should go.
+      Terramate turns that definition into Terraform configuration.
+    </p>
+
+    <h2 id="engineering-notes">What I write about</h2>
+    <p>
+      I write the <a href="/blog/">engineering notes</a> for someone trying to reproduce a result.
+      Take our shared AWS infrastructure. The
+      <a href="/case-studies/turning-a-terraform-repository-into-a-product/">case study</a>
+      explains how we managed hundreds of Terraform stacks. The
+      <a href="/blog/posts/structuring-a-terraform-monorepo-with-terramate/">Terramate walkthrough</a>
+      shows how a directory path can tell a stack which account, region and environment to use.
+    </p>
+    <p>
+      I also publish <a href="/dotfiles/">the setup I use to rebuild my workstation</a>,
+      from Ansible and chezmoi down to the keyboard shortcuts I use in tmux.
+    </p>
+
+    <h2 id="contact">Get in touch</h2>
+    <p>
+      If you’re working through a similar problem, I’d like to hear what you’ve tried.
+      I’m also interested in senior and staff roles in platform engineering and site reliability.
+    </p>
+    <nav slot="footer" class="hero-actions" aria-label="Contact and experience">
+      <a class="primary-link" href="/contact/">Contact me →</a>
+      <a class="secondary-link" href="https://cv.oponomarov.com/cv.pdf">Open the CV (PDF) ↗</a>
+    </nav>
+  </ArticleShell>
+</SiteLayout>

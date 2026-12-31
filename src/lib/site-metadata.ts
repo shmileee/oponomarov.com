@@ -1,5 +1,7 @@
 export const ownerName = "Oleksandr Ponomarov";
 
+export const aboutTitle = `About ${ownerName}`;
+
 export const siteHost = "oponomarov.com";
 
 export const siteOrigin = `https://${siteHost}`;
@@ -54,6 +56,7 @@ export const sectionNotes = {
  * string, so the two can never drift apart.
  */
 export const pageDescriptions = {
+  about: "I’m a senior platform and site reliability engineer in Wroclaw, Poland. I write about building and running infrastructure with AWS, Kubernetes and Terraform.",
   home: `${ownerRole} sharing case studies and engineering notes on AWS, Kubernetes, Terraform and reliable software delivery.`,
   blog: blogTagline,
   contact: "For roles, collaborations, technical conversations, or questions about something I’ve published, choose the channel that fits.",
@@ -80,6 +83,7 @@ export function categoryDescription(label: string, titles: readonly string[]): s
     Ponomarov - Engineering notes - ..." to the same cut. A hub page (a
     section's own root) has no page title and keeps the name first. */
 export function documentTitle(section: SiteSection | undefined, pageTitle?: string) {
+  if (section === "portfolio" && pageTitle === aboutTitle) return `About - ${ownerName}`;
   if (section === "portfolio" && !pageTitle) return `${ownerName} - ${ownerRole}`;
   const sectionName = section && sectionNames[section];
   return (pageTitle ? [pageTitle, sectionName, ownerName] : [ownerName, sectionName]).filter(Boolean).join(" - ");

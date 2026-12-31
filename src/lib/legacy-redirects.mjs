@@ -13,7 +13,7 @@
  * @type {Readonly<Record<string, string>>}
  */
 export const legacyRedirects = Object.freeze({
-  "/blog/about/": "/contact/",
+  "/blog/about/": "/about/",
   "/blog/contact/": "/contact/",
   "/blog/dotfiles/": "/dotfiles/",
   // The retired manual is linked from the current note on this setup.

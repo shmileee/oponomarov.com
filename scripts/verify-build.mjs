@@ -40,6 +40,7 @@ const required = [
   "dist/apple-touch-icon-precomposed.png",
   "dist/site.webmanifest",
   "dist/pagefind/pagefind.js",
+  "dist/about/index.html",
   "dist/contact/index.html",
   "dist/blog/index.html",
   "dist/blog/feed.css",
@@ -327,12 +328,13 @@ for (const [section, html] of [
   ["portfolio", portfolioHomeHtml],
   ["blog", blogHomeHtml],
   ["dotfiles", docsHomeHtml],
+  ["about", readFileSync(join(dist, "about/index.html"), "utf8")],
   ["contact", contactHtml],
 ]) {
   if (!html.includes('aria-label="Site sections"')) throw new Error(`${section} does not use the shared product shell`);
   if (!html.includes("data-global-search-open") || !html.includes("data-global-search-dialog")) throw new Error(`${section} is missing global search`);
   if (!html.includes("data-pagefind-body")) throw new Error(`${section} is missing its search-index boundary`);
-  for (const href of ['href="/"', 'href="/blog/"', 'href="/dotfiles/"']) {
+  for (const href of ['href="/"', 'href="/blog/"', 'href="/dotfiles/"', 'href="/about/"']) {
     if (!html.includes(href)) throw new Error(`${section} is missing shared path navigation ${href}`);
   }
   if (!html.includes('href="/contact/"')) throw new Error(`${section} is missing the shared Contact destination`);
@@ -374,7 +376,7 @@ if (!codeCss.includes("data-theme='light'") || !codeCss.includes("var(--1")) thr
 const sitemap = readFileSync(join(dist, "sitemap.xml"), "utf8");
 const sitemapPaths = [...sitemap.matchAll(/<loc>https:\/\/oponomarov\.com([^<]*)<\/loc>/g)].map((match) => match[1]);
 const expectedSitemapPaths = [
-  "/", "/blog/", "/dotfiles/", "/contact/",
+  "/", "/blog/", "/dotfiles/", "/about/", "/contact/",
   ...expectedCaseStudies.map((folder) => `/case-studies/${folder}/`),
   ...postPages.map((slug) => `/blog/posts/${slug}/`),
   ...expectedCategories.map((category) => `/blog/categories/${category}/`),
