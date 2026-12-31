@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { allowed, refresh } from "../cache-release.mjs";
 
-test("only fixed-domain page and discovery paths may be submitted", async () => {
-  for (const path of ["/", "/blog/posts/hello/", "/dotfiles.md", "/pagefind/pagefind-entry.json"]) assert.ok(allowed(path));
-  for (const path of ["/_astro/some/", "//elsewhere/", "/../", "https://other.invalid/", "/x?a=2", "/x#y", "/%2e%2e/", "/x.png", "/x.js", "*", {}]) assert.ok(!allowed(path));
+test("only fixed-domain page, preview, and discovery paths may be submitted", async () => {
+  for (const path of ["/", "/blog/posts/hello/", "/dotfiles.md", "/og/blog-posts-x.png", "/pagefind/pagefind-entry.json"]) assert.ok(allowed(path));
+  for (const path of ["/_astro/some/", "//elsewhere/", "/../", "https://other.invalid/", "/x?a=2", "/x#y", "/%2e%2e/", "/x.png", "/og/x/y.png", "/og/../x.png", "/og/x.svg", "/og/x.png?y", "/x.js", "*", {}]) assert.ok(!allowed(path));
   await assert.rejects(refresh(["/blog/", "//other.invalid/"], "0".repeat(32), "fixture"), /Invalid URL/);
 });
 

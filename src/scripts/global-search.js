@@ -92,7 +92,7 @@ export const initGlobalSearch = () => {
       const byProduct = Object.keys(response.totalFilters?.product ?? {}).length ? response.totalFilters.product : response.filters?.product ?? {};
       setCounts({ total: response.unfilteredResultCount ?? response.results.length, byProduct });
 
-      const where = activeProduct ? ` in ${activeProduct}` : " across all sites";
+      const where = activeProduct ? ` in ${activeProduct}` : " across all sections";
       hint.textContent = matches.length
         ? `${matches.length} result${matches.length === 1 ? "" : "s"}${where}`
         : `No results${where}.`;

@@ -37,7 +37,7 @@ const categories = [...categoryCounts].sort(([a, countA], [b, countB]) => countB
           <h2 id="notes-title">All notes</h2>
           {/* The intro and the topic directory describe a list that exists; with
               no notes yet the heading stands alone over one honest line. */}
-          {posts.length > 0 && <div class="prose"><p class="archive-intro">Browse chronologically, or jump straight to the systems and tools you care about.</p></div>}
+          {posts.length > 0 && <div class="prose"><p class="archive-intro">Browse by date or jump straight to the tools and systems you use.</p></div>}
           {categories.length > 0 && (
             <nav class="topic-directory" aria-labelledby="topic-directory-title">
               <p class="topic-directory-label" id="topic-directory-title">Browse by topic</p>

@@ -37,17 +37,17 @@ export const sectionNames = {
 
 export type SiteSection = keyof typeof sectionNames;
 
-const blogTagline = "Practical notes on platform engineering: what I built, what broke, and the trade-offs behind the fix.";
+const blogTagline = "I write about the platforms I build, the problems I run into, and how I solve them.";
 
 /** The footer's one-line note on a page in no section (the 404). */
 export const siteNote = "Case studies, engineering notes, and Dotfiles documentation.";
 
 /** The footer's one-line note per section. */
 export const sectionNotes = {
-  portfolio: "Case studies from building infrastructure platforms and reliable delivery systems.",
+  portfolio: "Case studies on building infrastructure platforms and reliable delivery systems.",
   blog: blogTagline,
   dotfiles: "A reproducible workstation and the reasoning behind it.",
-  contact: "One shared contact point for the portfolio, engineering notes, and Dotfiles.",
+  contact: "Get in touch about my work, engineering notes, or Dotfiles.",
 } as const;
 
 /**
@@ -57,24 +57,23 @@ export const sectionNotes = {
  */
 export const pageDescriptions = {
   about: "I’m a Senior Site Reliability Engineer at Two Hundred. I run an AWS and Kubernetes platform used by hundreds of engineers at an industrial IoT company.",
-  home: `${ownerRole} sharing case studies and engineering notes on AWS, Kubernetes, Terraform and reliable software delivery.`,
+  home: `${ownerRole} sharing case studies and engineering notes on AWS, Kubernetes, Terraform, and reliable software delivery.`,
   blog: blogTagline,
-  contact: "For roles, collaborations, technical conversations, or questions about something I’ve published, choose the channel that fits.",
+  contact: "Get in touch to discuss a role, suggest a collaboration, or ask a technical question about something I’ve published.",
 } as const;
 
-/** A topic page's description: what is filed there and the newest notes,
+/** A topic page's description: what is filed there and the latest note,
     so the snippet says something ("Notes filed under argocd." was 25
     characters and said nothing a search result could use). */
 export function categoryDescription(label: string, titles: readonly string[]): string {
   const count = titles.length;
-  const lead = `${count} engineering ${count === 1 ? "note" : "notes"} on ${label} by ${ownerName}`;
-  /* Two newest titles when they fit a 160-character snippet, else one. */
-  for (const take of [2, 1]) {
-    const newest = titles.slice(0, take).map((title) => `“${title}”`).join(" and ");
-    const text = `${lead}, newest: ${newest}.`;
-    if (newest && text.length <= 160) return text;
-  }
-  return `${lead}.`;
+  const latest = titles[0];
+  if (!latest) return `Browse engineering notes on ${label} by ${ownerName}.`;
+  const text = count === 1
+    ? `Read “${latest}” by ${ownerName} for a practical look at ${label}.`
+    : `“${latest}” is the latest of ${count} engineering notes on ${label} by ${ownerName}.`;
+  if (text.length <= 160) return text;
+  return count === 1 ? `Read ${ownerName}’s engineering note on ${label}.` : `Browse ${count} engineering notes on ${label} by ${ownerName}.`;
 }
 
 /** The document title: the page first, then its section, then the site.

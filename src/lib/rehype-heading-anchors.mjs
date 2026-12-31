@@ -49,6 +49,11 @@ export default function rehypeHeadingAnchors() {
         if (node.type !== "element") continue;
         if (HEADINGS.has(node.tagName) && typeof node.properties?.id === "string" && node.properties.id) {
           if (node.children.some((child) => child.type === "element" && child.properties?.className?.includes?.("heading-anchor"))) continue;
+          // Keep the published ECR section URL after editing the heading.
+          if (path.endsWith("2024-12-12-setting-up-pull-through-cache-repositories-in-aws-ecr.md") &&
+              node.properties.id === "granting-read-access-across-the-organization") {
+            node.properties.id = "letting-the-organisation-read";
+          }
           const label = textOf(node).replace(/\s+/g, " ").trim();
           node.children = [
             { type: "element", tagName: "span", properties: { className: ["heading-text"] }, children: node.children },

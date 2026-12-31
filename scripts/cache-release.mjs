@@ -10,6 +10,7 @@ const roots = new Set(["/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.t
 // can come from the posts, the previous release or the workflow dispatcher.
 export function allowed(path) {
   return typeof path === "string" && (roots.has(path) || path === "/" ||
+    /^\/og\/[A-Za-z0-9_-]+\.png$/.test(path) ||
     /^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\/|\.md)$/.test(path) && !path.startsWith("/_astro/"));
 }
 
@@ -17,7 +18,8 @@ export function publicPaths(dist) {
   const paths = new Set(roots);
   for (const name of readdirSync(dist, { recursive: true })) {
     const path = "/" + name.split(sep).join("/");
-    if (path.endsWith(".md")) paths.add(path);
+    // A title or description edit also changes its social preview at a stable URL.
+    if (path.endsWith(".md") || (path.startsWith("/og/") && path.endsWith(".png"))) paths.add(path);
     if (!path.endsWith("/index.html")) continue;
     const html = readFileSync(join(dist, name), "utf8");
     // Include a redirect if its predecessor was recently a cached article.
