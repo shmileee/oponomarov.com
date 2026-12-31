@@ -4,15 +4,18 @@ import SiteLayout from "../components/SiteLayout.astro";
 import OpportunityStatement from "../components/OpportunityStatement.astro";
 import { collectTopics, formatCaseNumber, loadCaseStudies, requireCaseStudy } from "../lib/case-studies";
 import { inlineContexts, renderInline } from "../lib/inline-markdown";
+import { formatDate, slugForPost, sortPosts } from "../lib/posts";
 import { topicTag } from "../lib/topic-labels";
 import { pageDescriptions } from "../lib/site-metadata";
 import { loadDocs } from "../lib/docs";
 
 const studies = await loadCaseStudies();
+const posts = sortPosts(await getCollection("posts"));
+const latestPosts = posts.slice(0, 3);
 /* The Dotfiles overview is the hub, not a manual, so it is not counted. */
 const siteIndex = [
   { count: studies.length, label: "case studies", href: "#index" },
-  { count: (await getCollection("posts")).length, label: "engineering notes", href: "/blog/" },
+  { count: posts.length, label: "engineering notes", href: "/blog/" },
   { count: (await loadDocs()).filter((page) => page.slug !== "").length, label: "dotfiles manuals", href: "/dotfiles/" },
 ].filter(({ count }) => count > 0);
 /* The spotlight is whichever study the content marks; with none marked the
@@ -181,6 +184,22 @@ const readerManifest = studies.map((study) => ({
         </div>
       </div>
     </section>
+    {latestPosts.length > 0 && (
+      <section class="section section-shell section-shell--rule" aria-labelledby="latest-notes-title" data-pagefind-ignore>
+        <h2 id="latest-notes-title">Latest engineering notes</h2>
+        <ol class="article-list category-list">
+          {latestPosts.map((post) => (
+            <li class="article-row">
+              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, "list")}</time>
+              <a class="article-title" href={`/blog/posts/${slugForPost(post)}/`}>{post.data.title}</a>
+            </li>
+          ))}
+        </ol>
+        {posts.length > latestPosts.length && (
+          <div class="hero-actions"><a class="secondary-link" href="/blog/">All engineering notes →</a></div>
+        )}
+      </section>
+    )}
     <OpportunityStatement />
   </main>
 

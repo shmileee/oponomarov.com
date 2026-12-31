@@ -6,6 +6,7 @@ dist/
 content/
 public/case-studies/
 public/blog-static/
+public/apple-touch-icon-precomposed.png
 
 .envrc.local
 

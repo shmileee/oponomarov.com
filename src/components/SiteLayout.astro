@@ -7,7 +7,7 @@ import SiteFavicons from "./SiteFavicons.astro";
 import SiteFooter from "./SiteFooter.astro";
 import SiteHeader from "./SiteHeader.astro";
 import { ogImagePath } from "../lib/og-path";
-import { documentTitle as formatDocumentTitle, ownerName, type SiteSection } from "../lib/site-metadata";
+import { documentTitle as formatDocumentTitle, ownerName, sectionNames, type SiteSection } from "../lib/site-metadata";
 import { serializeStructuredData, structuredData } from "../lib/structured-data";
 
 interface Props {
@@ -26,7 +26,6 @@ interface Props {
   readonly searchProduct?: string;
   readonly indexable?: boolean;
   readonly showProgress?: boolean;
-  readonly rssHref?: string;
   readonly ogImage?: string;
   /** The page's plain-Markdown copy (src/pages/[...page].md.ts), if it has one. */
   readonly markdownPath?: string;
@@ -41,10 +40,9 @@ const {
   article = false,
   publishedTime,
   tags = [],
-  robots,
   indexable = true,
+  robots = indexable ? "max-image-preview:large" : "noindex,follow",
   showProgress = article || activeApp === "portfolio",
-  rssHref = activeApp === "blog" ? "/blog/feed.xml" : undefined,
   /* Every canonical page has a card of its own under /og/ (src/lib/og.ts);
      a redirect page borrows its target's through canonicalPath. */
   ogImage = ogImagePath(canonicalPath),
@@ -109,7 +107,7 @@ if (themeColor) themeColor.content = themeColor.dataset[document.documentElement
     {/* The result title is the page's own title, not the first h1 Pagefind
         happens to find (a case-study h1 can carry a code capsule). */}
     <meta content={plainTitle} data-pagefind-meta="title[content]" />
-    {robots && <meta name="robots" content={robots} />}
+    <meta name="robots" content={robots} />
     {/* The three faces on every first screen: body, display, and the mono the
         header brand, the navigation and every code capsule are set in (10KB
         a weight). base.css declares metric-matched local fallbacks, so the
@@ -119,7 +117,7 @@ if (themeColor) themeColor.content = themeColor.dataset[document.documentElement
     <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-500.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     {namesCanonical && <link rel="canonical" href={canonical} />}
-    {rssHref && <link rel="alternate" type="application/rss+xml" title="Engineering notes" href={rssHref} />}
+    {indexable && <link rel="alternate" type="application/rss+xml" title={sectionNames.blog} href="/blog/feed.xml" />}
     {/* The same page as plain Markdown, for agents and assistants that
         would otherwise strip the HTML themselves; /llms.txt lists them all. */}
     {markdownPath && <link rel="alternate" type="text/markdown" title="This page as Markdown" href={markdownPath} />}

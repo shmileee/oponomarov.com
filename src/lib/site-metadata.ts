@@ -54,7 +54,7 @@ export const sectionNotes = {
  * string, so the two can never drift apart.
  */
 export const pageDescriptions = {
-  home: `${ownerRole} — case studies from building the infrastructure backbone of an industrial IoT company.`,
+  home: `${ownerRole} sharing case studies and engineering notes on AWS, Kubernetes, Terraform and reliable software delivery.`,
   blog: blogTagline,
   contact: "For roles, collaborations, technical conversations, or questions about something I’ve published, choose the channel that fits.",
 } as const;
@@ -80,6 +80,7 @@ export function categoryDescription(label: string, titles: readonly string[]): s
     Ponomarov - Engineering notes - ..." to the same cut. A hub page (a
     section's own root) has no page title and keeps the name first. */
 export function documentTitle(section: SiteSection | undefined, pageTitle?: string) {
+  if (section === "portfolio" && !pageTitle) return `${ownerName} - ${ownerRole}`;
   const sectionName = section && sectionNames[section];
   return (pageTitle ? [pageTitle, sectionName, ownerName] : [ownerName, sectionName]).filter(Boolean).join(" - ");
 }

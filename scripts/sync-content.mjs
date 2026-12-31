@@ -27,6 +27,9 @@ for (const path of requiredDirectories) {
   }
 }
 
+// Older clients request this name even with an explicit apple-touch-icon link.
+copyFileSync(join(projectRoot, "public/apple-touch-icon.png"), join(projectRoot, "public/apple-touch-icon-precomposed.png"));
+
 const caseStudiesSource = join(PF_ROOT, "content/case-studies");
 const caseStudiesTarget = join(projectRoot, "public/case-studies");
 rmSync(caseStudiesTarget, { recursive: true, force: true });

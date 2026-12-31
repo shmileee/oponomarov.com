@@ -9,7 +9,9 @@ import { ownerName, pageDescriptions, sectionNames, sectionNotes, siteOrigin } f
 export const GET: APIRoute = async () => {
   const pages = await markdownPages();
   const list = (section: MarkdownPage["section"]) =>
-    pages.filter((page) => page.section === section).map((page) => `- [${page.title}](${siteOrigin}${page.markdownPath}): ${page.description}`).join("\n");
+    pages.filter((page) => page.section === section).map((page) =>
+      `- [${page.title}](${siteOrigin}${page.markdownPath}): ${page.description} [Original page](${siteOrigin}${page.href})`
+    ).join("\n");
 
   const text = `# ${ownerName}
 
@@ -17,7 +19,9 @@ export const GET: APIRoute = async () => {
 
 ${sectionNotes.portfolio} ${sectionNotes.blog} ${sectionNotes.dotfiles}
 
-Every link below is the plain-Markdown copy of a page; the HTML page is the same address without \`.md\`, with a trailing slash. All of it in one file: ${siteOrigin}/llms-full.txt
+Each title links to the Markdown text. The original page is the canonical source for readers and citations.
+
+[All articles in one Markdown file](${siteOrigin}/llms-full.txt)
 
 ## Case studies
 

@@ -167,7 +167,7 @@
         hint.textContent = matches.length
           ? `${matches.length} result${matches.length === 1 ? "" : "s"}${where}`
           : `No results${where}.`;
-        results.innerHTML = matches.map((item, index) => {
+        const items = matches.map((item, index) => {
           const product = item.meta?.product || "Site";
           const type = item.meta?.type || "Page";
           const title = item.meta?.title || "Untitled";
@@ -177,8 +177,21 @@
           /* "Notes · Note" says nothing twice: the type is shown only when it
              adds to the product name (Portfolio · Case study, Notes · Topic). */
           const kind = type.toLowerCase() === product.toLowerCase().replace(/s$/, "") ? "" : `<i>${escapeHtml(type)}</i>`;
-          return `<li role="option" id="global-search-option-${index}" aria-selected="false"><a href="${escapeHtml(url)}" tabindex="-1"><span class="global-search-result-meta"><small data-product="${escapeHtml(product)}">${escapeHtml(product)}</small>${kind}</span><strong>${escapeHtml(title)}</strong><p>${excerpt}</p><b aria-hidden="true">↗</b></a></li>`;
-        }).join("");
+          const option = document.createElement("li");
+          option.id = `global-search-option-${index}`;
+          option.setAttribute("role", "option");
+          option.setAttribute("aria-selected", "false");
+
+          /* Assign the URL at runtime so crawlers never see a placeholder
+             link in the inline script on every page. */
+          const link = document.createElement("a");
+          link.href = url;
+          link.tabIndex = -1;
+          link.innerHTML = `<span class="global-search-result-meta"><small data-product="${escapeHtml(product)}">${escapeHtml(product)}</small>${kind}</span><strong>${escapeHtml(title)}</strong><p>${excerpt}</p><b aria-hidden="true">↗</b>`;
+          option.append(link);
+          return option;
+        });
+        results.replaceChildren(...items);
         input.setAttribute("aria-expanded", String(matches.length > 0));
         setActive(-1);
       } catch (error) {

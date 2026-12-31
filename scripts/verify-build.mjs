@@ -37,6 +37,7 @@ const required = [
   "dist/favicon.svg",
   "dist/favicon-32x32.png",
   "dist/apple-touch-icon.png",
+  "dist/apple-touch-icon-precomposed.png",
   "dist/site.webmanifest",
   "dist/pagefind/pagefind.js",
   "dist/contact/index.html",
@@ -57,9 +58,19 @@ const filesBelow = (directory) => readdirSync(directory, { withFileTypes: true }
 });
 
 const brokenLinks = [];
-const htmlFiles = filesBelow(dist).filter((path) => path.endsWith(".html"));
+const outputFiles = filesBelow(dist);
+// Stop accidental publication of local configuration and key material even
+// if the request would normally be intercepted by an edge rule.
+const unsafeOutput = outputFiles.map((file) => relative(dist, file)).filter((file) =>
+  /(^|\/)(?:\.git|\.ssh|\.aws|\.kube|\.config\/gcloud)(?:\/|$)/i.test(file)
+  || /^(?:\.env(?:\..*)?|\.s3cfg|\.git-credentials|id_(?:rsa|ed25519)|google-key\.json|env\.backup|sendgrid\.env|ftpsync\.settings)$/i.test(basename(file))
+  || /\.(?:p12|pfx|key|sql(?:\.gz)?)$/i.test(file)
+);
+if (unsafeOutput.length) throw new Error(`Potential private files in the public build: ${unsafeOutput.join(", ")}`);
+const htmlFiles = outputFiles.filter((path) => path.endsWith(".html"));
 for (const htmlPath of htmlFiles) {
   const html = readFileSync(htmlPath, "utf8");
+  if (html.includes('href="${escapeHtml(url)}"')) throw new Error(`Search exposes a template URL in ${relative(dist, htmlPath)}`);
   const documentMarkup = html.replace(/<script\b[\s\S]*?<\/script>/gi, "");
   /* A video's poster is an asset reference like any other: a missing one
      leaves the frame blank until play, which is why it is checked here. */
@@ -341,6 +352,15 @@ const missingFromSitemap = expectedSitemapPaths.filter((path) => !sitemapPaths.i
 if (missingFromSitemap.length > 0) throw new Error(`Sitemap is missing canonical routes: ${formatSet(missingFromSitemap)}`);
 const strayInSitemap = sitemapPaths.filter((path) => !expectedSitemapPaths.includes(path));
 if (strayInSitemap.length > 0) throw new Error(`Sitemap lists routes that are not canonical pages: ${formatSet(strayInSitemap)}`);
+if (new Set(sitemapPaths).size !== sitemapPaths.length) throw new Error("Duplicate URLs in sitemap");
+for (const path of sitemapPaths) {
+  const html = readFileSync(join(dist, path, "index.html"), "utf8");
+  if (!html.includes(`<link rel="canonical" href="https://oponomarov.com${path}"`)) throw new Error(`Incorrect canonical for ${path}`);
+  if (!html.includes('name="robots" content="max-image-preview:large"') || /<meta name="robots"[^>]*noindex/i.test(html)) throw new Error(`Check search visibility for ${path}`);
+  if (!/<link rel="alternate" type="application\/rss\+xml"[^>]*href="\/blog\/feed\.xml"/.test(html)) throw new Error(`Missing RSS discovery on ${path}`);
+}
+const latestNoteLinks = new Set([...portfolioHomeHtml.matchAll(/<a [^>]*href="\/blog\/posts\/([^/"]+)\/"/g)].map((match) => match[1]));
+if (latestNoteLinks.size < Math.min(3, expectedPosts)) throw new Error("Homepage is missing direct links to recent posts");
 
 /* One Open Graph card per canonical page, at the path src/lib/og-path.ts
    derives from the page path, and every page (redirects and 404 included)
@@ -406,6 +426,7 @@ for (const path of articlePaths) {
   const html = readFileSync(join(dist, path, "index.html"), "utf8");
   if (!html.includes(`<link rel="alternate" type="text/markdown" title="This page as Markdown" href="${markdownPath}"`)) throw new Error(`${path} does not link its Markdown copy`);
   if (!llmsIndex.includes(`(https://oponomarov.com${markdownPath})`)) throw new Error(`/llms.txt does not list ${markdownPath}`);
+  if (!llmsIndex.split("\n").some((line) => line.includes(`(https://oponomarov.com${markdownPath})`) && line.includes(`(https://oponomarov.com${path})`))) throw new Error(`/llms.txt does not pair ${markdownPath} with its source page`);
   if (!llmsFull.includes(`Canonical: https://oponomarov.com${path}\n`)) throw new Error(`/llms-full.txt does not carry ${path}`);
 }
 const strayMarkdown = filesBelow(dist).filter((file) => file.endsWith(".md")).map((file) => `/${relative(dist, file)}`).filter((file) => !articlePaths.some((path) => `${path.replace(/\/$/, "")}.md` === file));

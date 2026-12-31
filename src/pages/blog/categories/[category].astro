@@ -40,7 +40,7 @@ const href = `/blog/categories/${category}/`;
       <div class="prose"><p>Moved to <a href={href}>{title}</a>.</p></div>
     </main>
   </SiteLayout>
-) : <SiteLayout activeApp="blog" canonicalOrigin="https://oponomarov.com" title={title} description={description} searchType="Topic" rssHref="/blog/feed.xml">
+) : <SiteLayout activeApp="blog" canonicalOrigin="https://oponomarov.com" title={title} description={description} searchType="Topic">
   <main id="main-content" class="content-grid" tabindex="-1">
     <section class="category-detail" aria-labelledby="category-title">
       {/* The article header's shape: back link, eyebrow, title. The eyebrow
